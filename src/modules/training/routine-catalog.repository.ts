@@ -4,6 +4,7 @@ import { env } from '../../config/env';
 import { QueryTypes } from 'sequelize';
 import { RoutineModel } from './routine.model';
 import { RoutineCatalogQuery } from './routine-catalog.schemas';
+import { routineNotHiddenByViewerSql } from './routine-discovery';
 
 export type CatalogRow = {
   id: string;
@@ -144,6 +145,10 @@ export class RoutineCatalogRepository {
         where.push("(s.estado = 'PENDING' OR r.estado_moderacion = 'VISIBLE')");
         break;
     }
+    // Pestañas con rutinas de otras personas: sin lo que denunció ni lo de autores en bloqueo mutuo.
+    if (query.scope === 'public' || query.scope === 'official' || query.scope === 'all') {
+      where.push(routineNotHiddenByViewerSql('r'));
+    }
     if (query.q) where.push('r.nombre ILIKE :q');
     if (query.objetivo) where.push('r.objetivo = :objetivo');
     if (query.deMiGimnasio) where.push('r.tenant_id_autor = :tenantId');
@@ -169,6 +174,7 @@ export class RoutineCatalogRepository {
       type: QueryTypes.SELECT,
       replacements: {
         userId: viewer.id,
+        viewerId: viewer.id,
         tenantId: viewer.tenantId,
         q: query.q ? `%${query.q.replace(/[%_\\]/gu, (c) => `\\${c}`)}%` : null,
         objetivo: query.objetivo ?? null,

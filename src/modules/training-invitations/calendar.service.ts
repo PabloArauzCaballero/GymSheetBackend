@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { QueryTypes } from "sequelize";
 import { Sequelize } from "sequelize-typescript";
+import { PRODUCT_NAME } from "../../common/branding/product-name";
 
 type CalendarMeetingRow = {
   starts_at: Date;
@@ -71,7 +72,7 @@ export class TrainingInvitationCalendarService {
     const lines = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//GymSheet//Training Invitations//ES",
+      `PRODID:-//${PRODUCT_NAME}//Training Invitations//ES`,
       "CALSCALE:GREGORIAN",
       `METHOD:${cancelled ? "CANCEL" : "PUBLISH"}`,
       `X-WR-TIMEZONE:${escapeCalendarText(meeting.time_zone)}`,

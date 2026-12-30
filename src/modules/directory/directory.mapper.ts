@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../common/branding/product-name';
 import { resolveMediaUrl, resolveMediaUrls } from '../../common/media/media-url';
 import { CategoryModel } from './category.model';
 import { DirectoryEntityModel } from './directory-entity.model';
@@ -183,7 +184,7 @@ export function mapReviewItem(
     entityId: review.entityId,
     author: {
       id: authorId,
-      displayName: review.user?.fullName ?? review.user?.email ?? 'Atleta GymSheet',
+      displayName: review.user?.fullName ?? review.user?.email ?? `Atleta ${PRODUCT_NAME}`,
       avatarUrl: resolveMediaUrl(avatarsMap.get(authorId) ?? null),
     },
     rating: review.rating,
