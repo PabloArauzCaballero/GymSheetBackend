@@ -155,6 +155,8 @@ import { contractPaymentReceiptUrlMigration } from "./202611201202-contract-paym
 import { staffRolesToMembersMigration } from "./202611201301-staff-roles-to-members";
 import { retireStaffAndAccessControlMigration } from "./202611201302-retire-staff-and-access-control";
 import { retireTenantAdminChatsMigration } from "./202611201303-retire-tenant-admin-chats";
+import { profileGoalSportPerformanceMigration } from "./202611210001-profile-goal-sport-performance";
+import { validateProfileGoalCheckMigration } from "./202611210002-validate-profile-goal-check";
 
 /** Ordered migration registry. IDs must remain immutable after deployment. */
 export const databaseMigrations: DatabaseMigration[] = [
@@ -316,4 +318,6 @@ export const databaseMigrations: DatabaseMigration[] = [
   staffRolesToMembersMigration,
   retireStaffAndAccessControlMigration,
   retireTenantAdminChatsMigration,
+  profileGoalSportPerformanceMigration,
+  validateProfileGoalCheckMigration,
 ];
