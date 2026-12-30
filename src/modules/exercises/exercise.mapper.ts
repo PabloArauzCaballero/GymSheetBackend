@@ -15,6 +15,8 @@ import {
 } from './exercise.model';
 import { UserExerciseModel } from './user-exercise.model';
 
+import type { ExerciseVideoResponse } from './videos/exercise-videos.service';
+
 export type ExerciseMediaResponse = {
   id: string;
   exerciseId: string;
@@ -76,6 +78,11 @@ export type ExerciseResponse = {
   /** Lo que sabe quien mira; las rellena `ExercisesService` en las respuestas de lectura. */
   meGusta?: boolean;
   esFavorito?: boolean;
+  /**
+   * Vídeos de YouTube aprobados (español primero). Campo opcional y solo en el
+   * detalle: las apps instaladas que no lo conocen lo ignoran.
+   */
+  videos?: ExerciseVideoResponse[];
 };
 
 export type ExercisePageResponse = {

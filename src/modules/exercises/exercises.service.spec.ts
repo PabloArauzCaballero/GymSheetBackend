@@ -54,8 +54,11 @@ function createService(
     sequelize,
     {} as ExerciseCommunityService,
     personalMedia as unknown as PersonalExerciseMediaRelease,
+    {} as ExerciseVideosService,
   );
 }
+
+import { ExerciseVideosService } from './videos/exercise-videos.service';
 
 describe('ExercisesService ownership', () => {
   it('hides exercises that are not visible to the requesting user', async () => {
