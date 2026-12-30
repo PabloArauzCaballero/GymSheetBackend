@@ -212,6 +212,7 @@ export class ExercisesRepository {
         ? `relevancia DESC, tiene_imagen DESC, length(busqueda) ASC, nombre ASC`
         : `nombre ASC`,
       nombre: `nombre ASC`,
+      catalogo: `tiene_imagen DESC, nombre ASC`,
       populares: `me_gusta_total DESC, usos DESC, valoracion_total DESC, tiene_imagen DESC, nombre ASC`,
       recientes: `ultimo_uso DESC, nombre ASC`,
       masUsados: `sesiones DESC, ultimo_uso DESC, nombre ASC`,

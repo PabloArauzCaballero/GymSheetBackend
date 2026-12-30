@@ -168,8 +168,11 @@ export const updateExerciseSchema = exerciseRequestSchema
     }),
   );
 
-/** Cómo se ordena la lista. Sin `orden`: relevancia si hay `search`, nombre si no. */
-export const exerciseOrders = ['relevancia', 'nombre', 'populares', 'recientes', 'masUsados'] as const;
+/**
+ * Cómo se ordena la lista. Sin `orden`: relevancia si hay `search`, nombre si no.
+ * `catalogo`: el catálogo completo en reposo, con imagen primero y luego por nombre (E04).
+ */
+export const exerciseOrders = ['relevancia', 'nombre', 'populares', 'recientes', 'masUsados', 'catalogo'] as const;
 export type ExerciseOrder = (typeof exerciseOrders)[number];
 
 const queryFlagSchema = z
