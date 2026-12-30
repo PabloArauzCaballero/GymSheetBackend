@@ -1,0 +1,3075 @@
+{
+ "version": "2026-12-30.1",
+ "source": "Curación inicial REPP sobre el catálogo base (verificar con entrenador humano antes de publicar).",
+ "exercises": [
+  {
+   "id": "barbell-full-squat",
+   "name": "barbell full squat",
+   "nameEs": "Sentadilla con barra",
+   "pattern": "squat",
+   "primary": "quads",
+   "secondary": [
+    "glutes",
+    "core"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "knee": 2,
+    "lowBack": 2
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "barbell-front-squat",
+   "name": "barbell front squat",
+   "nameEs": "Sentadilla frontal con barra",
+   "pattern": "squat",
+   "primary": "quads",
+   "secondary": [
+    "glutes",
+    "core"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "knee": 2,
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "barbell-high-bar-squat",
+   "name": "barbell high bar squat",
+   "nameEs": "Sentadilla con barra alta",
+   "pattern": "squat",
+   "primary": "quads",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "knee": 2,
+    "lowBack": 2
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "smith-squat",
+   "name": "smith squat",
+   "nameEs": "Sentadilla en máquina Smith",
+   "pattern": "squat",
+   "primary": "quads",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "smith"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "knee": 1,
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "dumbbell-goblet-squat",
+   "name": "dumbbell goblet squat",
+   "nameEs": "Sentadilla goblet con mancuerna",
+   "pattern": "squat",
+   "primary": "quads",
+   "secondary": [
+    "glutes",
+    "core"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "knee": 1
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "kettlebell-goblet-squat",
+   "name": "kettlebell goblet squat",
+   "nameEs": "Sentadilla goblet con kettlebell",
+   "pattern": "squat",
+   "primary": "quads",
+   "secondary": [
+    "glutes",
+    "core"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "kettlebell"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "knee": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "dumbbell-squat",
+   "name": "dumbbell squat",
+   "nameEs": "Sentadilla con mancuernas",
+   "pattern": "squat",
+   "primary": "quads",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "knee": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "sled-45-leg-press",
+   "name": "sled 45в° leg press",
+   "nameEs": "Prensa de piernas 45°",
+   "pattern": "squat",
+   "primary": "quads",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "knee": 1
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "smith-leg-press",
+   "name": "smith leg press",
+   "nameEs": "Prensa en máquina Smith",
+   "pattern": "squat",
+   "primary": "quads",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "smith"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "knee": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "lever-horizontal-one-leg-press",
+   "name": "lever horizontal one leg press",
+   "nameEs": "Prensa horizontal a una pierna",
+   "pattern": "squat",
+   "primary": "quads",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "knee": 1
+   },
+   "unilateral": true,
+   "tier": 3
+  },
+  {
+   "id": "smith-hack-squat",
+   "name": "smith hack squat",
+   "nameEs": "Sentadilla hack en Smith",
+   "pattern": "squat",
+   "primary": "quads",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "smith"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "knee": 2
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "sissy-squat",
+   "name": "sissy squat",
+   "nameEs": "Sentadilla sissy",
+   "pattern": "squat",
+   "primary": "quads",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "knee": 2
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "one-leg-squat",
+   "name": "one leg squat",
+   "nameEs": "Sentadilla a una pierna",
+   "pattern": "squat",
+   "primary": "quads",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "knee": 2
+   },
+   "unilateral": true,
+   "tier": 3
+  },
+  {
+   "id": "split-squats",
+   "name": "split squats",
+   "nameEs": "Sentadilla dividida",
+   "pattern": "lunge",
+   "primary": "quads",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "knee": 1
+   },
+   "unilateral": true,
+   "tier": 2
+  },
+  {
+   "id": "dumbbell-lunge",
+   "name": "dumbbell lunge",
+   "nameEs": "Zancada con mancuernas",
+   "pattern": "lunge",
+   "primary": "quads",
+   "secondary": [
+    "glutes",
+    "hamstrings"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "knee": 1
+   },
+   "unilateral": true,
+   "tier": 1
+  },
+  {
+   "id": "dumbbell-rear-lunge",
+   "name": "dumbbell rear lunge",
+   "nameEs": "Zancada atrás con mancuernas",
+   "pattern": "lunge",
+   "primary": "quads",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "knee": 1
+   },
+   "unilateral": true,
+   "tier": 2
+  },
+  {
+   "id": "barbell-lunge",
+   "name": "barbell lunge",
+   "nameEs": "Zancada con barra",
+   "pattern": "lunge",
+   "primary": "quads",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "knee": 2,
+    "lowBack": 1
+   },
+   "unilateral": true,
+   "tier": 3
+  },
+  {
+   "id": "walking-lunge",
+   "name": "walking lunge",
+   "nameEs": "Zancada caminando",
+   "pattern": "lunge",
+   "primary": "quads",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "knee": 1
+   },
+   "unilateral": true,
+   "tier": 2
+  },
+  {
+   "id": "dumbbell-step-up",
+   "name": "dumbbell step-up",
+   "nameEs": "Subida al cajón con mancuernas",
+   "pattern": "lunge",
+   "primary": "quads",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "knee": 1
+   },
+   "unilateral": true,
+   "tier": 2
+  },
+  {
+   "id": "barbell-step-up",
+   "name": "barbell step-up",
+   "nameEs": "Subida al cajón con barra",
+   "pattern": "lunge",
+   "primary": "quads",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra",
+    "banco"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "knee": 1,
+    "lowBack": 1
+   },
+   "unilateral": true,
+   "tier": 3
+  },
+  {
+   "id": "barbell-romanian-deadlift",
+   "name": "barbell romanian deadlift",
+   "nameEs": "Peso muerto rumano con barra",
+   "pattern": "hinge",
+   "primary": "hamstrings",
+   "secondary": [
+    "glutes",
+    "back"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "lowBack": 2
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "dumbbell-romanian-deadlift",
+   "name": "dumbbell romanian deadlift",
+   "nameEs": "Peso muerto rumano con mancuernas",
+   "pattern": "hinge",
+   "primary": "hamstrings",
+   "secondary": [
+    "glutes",
+    "back"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "barbell-deadlift",
+   "name": "barbell deadlift",
+   "nameEs": "Peso muerto con barra",
+   "pattern": "hinge",
+   "primary": "hamstrings",
+   "secondary": [
+    "glutes",
+    "back",
+    "quads"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "lowBack": 2
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "trap-bar-deadlift",
+   "name": "trap bar deadlift",
+   "nameEs": "Peso muerto con barra hexagonal",
+   "pattern": "hinge",
+   "primary": "quads",
+   "secondary": [
+    "hamstrings",
+    "glutes",
+    "back"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "lowBack": 1,
+    "knee": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "barbell-sumo-deadlift",
+   "name": "barbell sumo deadlift",
+   "nameEs": "Peso muerto sumo",
+   "pattern": "hinge",
+   "primary": "glutes",
+   "secondary": [
+    "hamstrings",
+    "quads"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "lowBack": 2
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "dumbbell-deadlift",
+   "name": "dumbbell deadlift",
+   "nameEs": "Peso muerto con mancuernas",
+   "pattern": "hinge",
+   "primary": "hamstrings",
+   "secondary": [
+    "glutes",
+    "back"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "dumbbell-stiff-leg-deadlift",
+   "name": "dumbbell stiff leg deadlift",
+   "nameEs": "Peso muerto piernas rígidas con mancuernas",
+   "pattern": "hinge",
+   "primary": "hamstrings",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "smith-deadlift",
+   "name": "smith deadlift",
+   "nameEs": "Peso muerto en Smith",
+   "pattern": "hinge",
+   "primary": "hamstrings",
+   "secondary": [
+    "glutes",
+    "back"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "smith"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "cable-deadlift",
+   "name": "cable deadlift",
+   "nameEs": "Peso muerto en polea",
+   "pattern": "hinge",
+   "primary": "hamstrings",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "barbell-good-morning",
+   "name": "barbell good morning",
+   "nameEs": "Buenos días con barra",
+   "pattern": "hinge",
+   "primary": "hamstrings",
+   "secondary": [
+    "glutes",
+    "back"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "lowBack": 2
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "lever-deadlift",
+   "name": "lever deadlift",
+   "nameEs": "Peso muerto en máquina",
+   "pattern": "hinge",
+   "primary": "hamstrings",
+   "secondary": [
+    "glutes",
+    "back"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "hyperextension",
+   "name": "hyperextension",
+   "nameEs": "Hiperextensión",
+   "pattern": "hinge",
+   "primary": "glutes",
+   "secondary": [
+    "hamstrings",
+    "back"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "banco"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "lever-back-extension",
+   "name": "lever back extension",
+   "nameEs": "Extensión lumbar en máquina",
+   "pattern": "hinge",
+   "primary": "back",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "barbell-glute-bridge",
+   "name": "barbell glute bridge",
+   "nameEs": "Puente de glúteo con barra",
+   "pattern": "hip_extension",
+   "primary": "glutes",
+   "secondary": [
+    "hamstrings"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "cable-standing-hip-extension",
+   "name": "cable standing hip extension",
+   "nameEs": "Extensión de cadera en polea",
+   "pattern": "hip_extension",
+   "primary": "glutes",
+   "secondary": [
+    "hamstrings"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": true,
+   "tier": 3
+  },
+  {
+   "id": "lever-hip-extension-v-2",
+   "name": "lever hip extension v. 2",
+   "nameEs": "Extensión de cadera en máquina",
+   "pattern": "hip_extension",
+   "primary": "glutes",
+   "secondary": [
+    "hamstrings"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "band-pull-through",
+   "name": "band pull through",
+   "nameEs": "Pull-through con banda",
+   "pattern": "hip_extension",
+   "primary": "glutes",
+   "secondary": [
+    "hamstrings"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "banda"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "lever-leg-extension",
+   "name": "lever leg extension",
+   "nameEs": "Extensión de cuádriceps en máquina",
+   "pattern": "knee_extension",
+   "primary": "quads",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "knee": 1
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "lever-lying-leg-curl",
+   "name": "lever lying leg curl",
+   "nameEs": "Curl femoral tumbado en máquina",
+   "pattern": "knee_flexion",
+   "primary": "hamstrings",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "lever-seated-leg-curl",
+   "name": "lever seated leg curl",
+   "nameEs": "Curl femoral sentado en máquina",
+   "pattern": "knee_flexion",
+   "primary": "hamstrings",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "lever-kneeling-leg-curl",
+   "name": "lever kneeling leg curl",
+   "nameEs": "Curl femoral de rodillas en máquina",
+   "pattern": "knee_flexion",
+   "primary": "hamstrings",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": true,
+   "tier": 3
+  },
+  {
+   "id": "inverse-leg-curl-bench-support",
+   "name": "inverse leg curl (bench support)",
+   "nameEs": "Curl nórdico asistido",
+   "pattern": "knee_flexion",
+   "primary": "hamstrings",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "peso_corporal",
+    "banco"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "knee": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "lever-seated-hip-abduction",
+   "name": "lever seated hip abduction",
+   "nameEs": "Abducción de cadera en máquina",
+   "pattern": "hip_abduction",
+   "primary": "glutes",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "lever-seated-hip-adduction",
+   "name": "lever seated hip adduction",
+   "nameEs": "Aducción de cadera en máquina",
+   "pattern": "hip_adduction",
+   "primary": "quads",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "side-hip-abduction",
+   "name": "side hip abduction",
+   "nameEs": "Abducción lateral de cadera",
+   "pattern": "hip_abduction",
+   "primary": "glutes",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": true,
+   "tier": 3
+  },
+  {
+   "id": "lever-seated-calf-raise",
+   "name": "lever seated calf raise",
+   "nameEs": "Elevación de talones sentado en máquina",
+   "pattern": "calf",
+   "primary": "calves",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "lever-standing-calf-raise",
+   "name": "lever standing calf raise",
+   "nameEs": "Elevación de talones de pie en máquina",
+   "pattern": "calf",
+   "primary": "calves",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "barbell-standing-calf-raise",
+   "name": "barbell standing calf raise",
+   "nameEs": "Elevación de talones con barra",
+   "pattern": "calf",
+   "primary": "calves",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "barra"
+   ],
+   "difficulty": 2,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "dumbbell-standing-calf-raise",
+   "name": "dumbbell standing calf raise",
+   "nameEs": "Elevación de talones con mancuernas",
+   "pattern": "calf",
+   "primary": "calves",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": true,
+   "tier": 2
+  },
+  {
+   "id": "bodyweight-standing-calf-raise",
+   "name": "bodyweight standing calf raise",
+   "nameEs": "Elevación de talones sin peso",
+   "pattern": "calf",
+   "primary": "calves",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "smith-standing-leg-calf-raise",
+   "name": "smith standing leg calf raise",
+   "nameEs": "Elevación de talones en Smith",
+   "pattern": "calf",
+   "primary": "calves",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "smith"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "barbell-bench-press",
+   "name": "barbell bench press",
+   "nameEs": "Press de banca con barra",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "triceps",
+    "shoulders"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra",
+    "banco"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "shoulder": 2
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "dumbbell-bench-press",
+   "name": "dumbbell bench press",
+   "nameEs": "Press de banca con mancuernas",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "triceps",
+    "shoulders"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "dumbbell-neutral-grip-bench-press",
+   "name": "dumbbell neutral grip bench press",
+   "nameEs": "Press de banca con mancuernas agarre neutro",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "triceps",
+    "shoulders"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "smith-bench-press",
+   "name": "smith bench press",
+   "nameEs": "Press de banca en Smith",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "triceps",
+    "shoulders"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "smith",
+    "banco"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "lever-chest-press",
+   "name": "lever chest press",
+   "nameEs": "Press de pecho en máquina",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "triceps",
+    "shoulders"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "machine-inner-chest-press",
+   "name": "machine inner chest press",
+   "nameEs": "Press de pecho interno en máquina",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "triceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "cable-bench-press",
+   "name": "cable bench press",
+   "nameEs": "Press de pecho en polea",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "triceps",
+    "shoulders"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "polea",
+    "banco"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "barbell-incline-bench-press",
+   "name": "barbell incline bench press",
+   "nameEs": "Press inclinado con barra",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "shoulders",
+    "triceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra",
+    "banco"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "shoulder": 2
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "dumbbell-incline-bench-press",
+   "name": "dumbbell incline bench press",
+   "nameEs": "Press inclinado con mancuernas",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "shoulders",
+    "triceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "smith-incline-bench-press",
+   "name": "smith incline bench press",
+   "nameEs": "Press inclinado en Smith",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "shoulders",
+    "triceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "smith",
+    "banco"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "barbell-decline-bench-press",
+   "name": "barbell decline bench press",
+   "nameEs": "Press declinado con barra",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "triceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra",
+    "banco"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "dumbbell-decline-bench-press",
+   "name": "dumbbell decline bench press",
+   "nameEs": "Press declinado con mancuernas",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "triceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "push-up",
+   "name": "push-up",
+   "nameEs": "Flexiones",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "triceps",
+    "shoulders",
+    "core"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "shoulder": 1,
+    "wrist": 1
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "incline-push-up",
+   "name": "incline push-up",
+   "nameEs": "Flexiones inclinadas",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "triceps",
+    "shoulders"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "peso_corporal",
+    "banco"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "decline-push-up",
+   "name": "decline push-up",
+   "nameEs": "Flexiones declinadas",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "shoulders",
+    "triceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "peso_corporal",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1,
+    "wrist": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "diamond-push-up",
+   "name": "diamond push-up",
+   "nameEs": "Flexiones diamante",
+   "pattern": "horizontal_push",
+   "primary": "triceps",
+   "secondary": [
+    "chest",
+    "shoulders"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1,
+    "elbow": 1,
+    "wrist": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "suspended-push-up",
+   "name": "suspended push-up",
+   "nameEs": "Flexiones en suspensión",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "triceps",
+    "shoulders",
+    "core"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "chest-dip",
+   "name": "chest dip",
+   "nameEs": "Fondos para pecho",
+   "pattern": "horizontal_push",
+   "primary": "chest",
+   "secondary": [
+    "triceps",
+    "shoulders"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "shoulder": 2
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "dumbbell-fly",
+   "name": "dumbbell fly",
+   "nameEs": "Aperturas con mancuernas",
+   "pattern": "chest_fly",
+   "primary": "chest",
+   "secondary": [
+    "shoulders"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "dumbbell-incline-fly",
+   "name": "dumbbell incline fly",
+   "nameEs": "Aperturas inclinadas con mancuernas",
+   "pattern": "chest_fly",
+   "primary": "chest",
+   "secondary": [
+    "shoulders"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "cable-standing-fly",
+   "name": "cable standing fly",
+   "nameEs": "Aperturas en polea de pie",
+   "pattern": "chest_fly",
+   "primary": "chest",
+   "secondary": [
+    "shoulders"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "cable-low-fly",
+   "name": "cable low fly",
+   "nameEs": "Aperturas en polea baja",
+   "pattern": "chest_fly",
+   "primary": "chest",
+   "secondary": [
+    "shoulders"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "cable-middle-fly",
+   "name": "cable middle fly",
+   "nameEs": "Aperturas en polea media",
+   "pattern": "chest_fly",
+   "primary": "chest",
+   "secondary": [
+    "shoulders"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "lever-seated-fly",
+   "name": "lever seated fly",
+   "nameEs": "Aperturas en máquina (pec deck)",
+   "pattern": "chest_fly",
+   "primary": "chest",
+   "secondary": [
+    "shoulders"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "dumbbell-standing-overhead-press",
+   "name": "dumbbell standing overhead press",
+   "nameEs": "Press militar de pie con mancuernas",
+   "pattern": "vertical_push",
+   "primary": "shoulders",
+   "secondary": [
+    "triceps",
+    "core"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1,
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "dumbbell-seated-shoulder-press",
+   "name": "dumbbell seated shoulder press",
+   "nameEs": "Press de hombros sentado con mancuernas",
+   "pattern": "vertical_push",
+   "primary": "shoulders",
+   "secondary": [
+    "triceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "lever-shoulder-press",
+   "name": "lever shoulder press",
+   "nameEs": "Press de hombros en máquina",
+   "pattern": "vertical_push",
+   "primary": "shoulders",
+   "secondary": [
+    "triceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "smith-shoulder-press",
+   "name": "smith shoulder press",
+   "nameEs": "Press de hombros en Smith",
+   "pattern": "vertical_push",
+   "primary": "shoulders",
+   "secondary": [
+    "triceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "smith",
+    "banco"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "cable-shoulder-press",
+   "name": "cable shoulder press",
+   "nameEs": "Press de hombros en polea",
+   "pattern": "vertical_push",
+   "primary": "shoulders",
+   "secondary": [
+    "triceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "lever-military-press",
+   "name": "lever military press",
+   "nameEs": "Press militar en máquina",
+   "pattern": "vertical_push",
+   "primary": "shoulders",
+   "secondary": [
+    "triceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "kettlebell-two-arm-military-press",
+   "name": "kettlebell two arm military press",
+   "nameEs": "Press militar con kettlebells",
+   "pattern": "vertical_push",
+   "primary": "shoulders",
+   "secondary": [
+    "triceps",
+    "core"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "kettlebell"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "barbell-seated-behind-head-military-press",
+   "name": "barbell seated behind head military press",
+   "nameEs": "Press militar tras nuca con barra",
+   "pattern": "vertical_push",
+   "primary": "shoulders",
+   "secondary": [
+    "triceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra",
+    "banco"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "shoulder": 2
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "handstand-push-up",
+   "name": "handstand push-up",
+   "nameEs": "Flexiones de pino",
+   "pattern": "vertical_push",
+   "primary": "shoulders",
+   "secondary": [
+    "triceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "shoulder": 2,
+    "wrist": 1,
+    "neck": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "dumbbell-lateral-raise",
+   "name": "dumbbell lateral raise",
+   "nameEs": "Elevaciones laterales con mancuernas",
+   "pattern": "lateral_raise",
+   "primary": "shoulders",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "cable-lateral-raise",
+   "name": "cable lateral raise",
+   "nameEs": "Elevaciones laterales en polea",
+   "pattern": "lateral_raise",
+   "primary": "shoulders",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": true,
+   "tier": 2
+  },
+  {
+   "id": "lever-lateral-raise",
+   "name": "lever lateral raise",
+   "nameEs": "Elevaciones laterales en máquina",
+   "pattern": "lateral_raise",
+   "primary": "shoulders",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "dumbbell-front-raise",
+   "name": "dumbbell front raise",
+   "nameEs": "Elevaciones frontales con mancuernas",
+   "pattern": "front_raise",
+   "primary": "shoulders",
+   "secondary": [
+    "chest"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "cable-front-raise",
+   "name": "cable front raise",
+   "nameEs": "Elevaciones frontales en polea",
+   "pattern": "front_raise",
+   "primary": "shoulders",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "dumbbell-rear-lateral-raise",
+   "name": "dumbbell rear lateral raise",
+   "nameEs": "Pájaros con mancuernas",
+   "pattern": "rear_delt",
+   "primary": "shoulders",
+   "secondary": [
+    "back"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "lever-seated-reverse-fly",
+   "name": "lever seated reverse fly",
+   "nameEs": "Pájaros en máquina",
+   "pattern": "rear_delt",
+   "primary": "shoulders",
+   "secondary": [
+    "back"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "dumbbell-rear-fly",
+   "name": "dumbbell rear fly",
+   "nameEs": "Aperturas posteriores con mancuernas",
+   "pattern": "rear_delt",
+   "primary": "shoulders",
+   "secondary": [
+    "back"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas",
+    "banco"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "cable-rear-delt-row-with-rope",
+   "name": "cable rear delt row (with rope)",
+   "nameEs": "Remo a la cara con cuerda",
+   "pattern": "rear_delt",
+   "primary": "shoulders",
+   "secondary": [
+    "back"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "band-reverse-fly",
+   "name": "band reverse fly",
+   "nameEs": "Aperturas posteriores con banda",
+   "pattern": "rear_delt",
+   "primary": "shoulders",
+   "secondary": [
+    "back"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "banda"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "barbell-bent-over-row",
+   "name": "barbell bent over row",
+   "nameEs": "Remo con barra inclinado",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps",
+    "shoulders"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "lowBack": 2
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "dumbbell-bent-over-row",
+   "name": "dumbbell bent over row",
+   "nameEs": "Remo inclinado con mancuernas",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps",
+    "shoulders"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "lever-bent-over-row",
+   "name": "lever bent over row",
+   "nameEs": "Remo inclinado en máquina",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "lever-t-bar-row",
+   "name": "lever t bar row",
+   "nameEs": "Remo en T en máquina",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "cable-seated-row",
+   "name": "cable seated row",
+   "nameEs": "Remo sentado en polea",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "cable-low-seated-row",
+   "name": "cable low seated row",
+   "nameEs": "Remo bajo sentado en polea",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "cable-straight-back-seated-row",
+   "name": "cable straight back seated row",
+   "nameEs": "Remo sentado espalda recta en polea",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "lever-narrow-grip-seated-row",
+   "name": "lever narrow grip seated row",
+   "nameEs": "Remo sentado agarre cerrado en máquina",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "lever-high-row",
+   "name": "lever high row",
+   "nameEs": "Remo alto en máquina",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps",
+    "shoulders"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "lever-unilateral-row",
+   "name": "lever unilateral row",
+   "nameEs": "Remo unilateral en máquina",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": true,
+   "tier": 3
+  },
+  {
+   "id": "smith-bent-over-row",
+   "name": "smith bent over row",
+   "nameEs": "Remo inclinado en Smith",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "smith"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "inverted-row",
+   "name": "inverted row",
+   "nameEs": "Remo invertido",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps",
+    "shoulders"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 2,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "inverted-row-with-straps",
+   "name": "inverted row with straps",
+   "nameEs": "Remo invertido con correas",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 2,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "suspended-row",
+   "name": "suspended row",
+   "nameEs": "Remo en suspensión",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 2,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "kettlebell-alternating-row",
+   "name": "kettlebell alternating row",
+   "nameEs": "Remo alterno con kettlebell",
+   "pattern": "horizontal_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "kettlebell"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": true,
+   "tier": 3
+  },
+  {
+   "id": "dumbbell-pullover",
+   "name": "dumbbell pullover",
+   "nameEs": "Pullover con mancuerna",
+   "pattern": "vertical_pull",
+   "primary": "back",
+   "secondary": [
+    "chest"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "pull-up",
+   "name": "pull-up",
+   "nameEs": "Dominadas",
+   "pattern": "vertical_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra_dominadas"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "shoulder": 1,
+    "elbow": 1
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "chin-up",
+   "name": "chin-up",
+   "nameEs": "Dominadas supinas",
+   "pattern": "vertical_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra_dominadas"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "shoulder": 1,
+    "elbow": 2
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "pull-up-neutral-grip",
+   "name": "pull up (neutral grip)",
+   "nameEs": "Dominadas agarre neutro",
+   "pattern": "vertical_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra_dominadas"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "band-assisted-pull-up",
+   "name": "band assisted pull-up",
+   "nameEs": "Dominadas asistidas con banda",
+   "pattern": "vertical_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "barra_dominadas",
+    "banda"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "scapular-pull-up",
+   "name": "scapular pull-up",
+   "nameEs": "Dominada escapular",
+   "pattern": "vertical_pull",
+   "primary": "back",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "barra_dominadas"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "cable-pulldown",
+   "name": "cable pulldown",
+   "nameEs": "Jalón al pecho en polea",
+   "pattern": "vertical_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "cable-bar-lateral-pulldown",
+   "name": "cable bar lateral pulldown",
+   "nameEs": "Jalón con barra en polea",
+   "pattern": "vertical_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "twin-handle-parallel-grip-lat-pulldown",
+   "name": "twin handle parallel grip lat pulldown",
+   "nameEs": "Jalón agarre neutro",
+   "pattern": "vertical_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "cable-underhand-pulldown",
+   "name": "cable underhand pulldown",
+   "nameEs": "Jalón supino en polea",
+   "pattern": "vertical_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "elbow": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "lever-front-pulldown",
+   "name": "lever front pulldown",
+   "nameEs": "Jalón frontal en máquina",
+   "pattern": "vertical_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "reverse-grip-machine-lat-pulldown",
+   "name": "reverse grip machine lat pulldown",
+   "nameEs": "Jalón agarre invertido en máquina",
+   "pattern": "vertical_pull",
+   "primary": "back",
+   "secondary": [
+    "biceps"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "elbow": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "cable-straight-arm-pulldown",
+   "name": "cable straight arm pulldown",
+   "nameEs": "Pullover en polea con brazos rectos",
+   "pattern": "vertical_pull",
+   "primary": "back",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "barbell-shrug",
+   "name": "barbell shrug",
+   "nameEs": "Encogimientos con barra",
+   "pattern": "shrug",
+   "primary": "back",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "barra"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "dumbbell-shrug",
+   "name": "dumbbell shrug",
+   "nameEs": "Encogimientos con mancuernas",
+   "pattern": "shrug",
+   "primary": "back",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "lever-shrug",
+   "name": "lever shrug",
+   "nameEs": "Encogimientos en máquina",
+   "pattern": "shrug",
+   "primary": "back",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "barbell-curl",
+   "name": "barbell curl",
+   "nameEs": "Curl con barra",
+   "pattern": "elbow_flexion",
+   "primary": "biceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "barra"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "elbow": 1,
+    "wrist": 1
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "ez-barbell-curl",
+   "name": "ez barbell curl",
+   "nameEs": "Curl con barra Z",
+   "pattern": "elbow_flexion",
+   "primary": "biceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "barra"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "elbow": 1
+   },
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "dumbbell-biceps-curl",
+   "name": "dumbbell biceps curl",
+   "nameEs": "Curl de bíceps con mancuernas",
+   "pattern": "elbow_flexion",
+   "primary": "biceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": true,
+   "tier": 1
+  },
+  {
+   "id": "dumbbell-hammer-curl",
+   "name": "dumbbell hammer curl",
+   "nameEs": "Curl martillo",
+   "pattern": "elbow_flexion",
+   "primary": "biceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": true,
+   "tier": 1
+  },
+  {
+   "id": "dumbbell-concentration-curl",
+   "name": "dumbbell concentration curl",
+   "nameEs": "Curl concentrado",
+   "pattern": "elbow_flexion",
+   "primary": "biceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas",
+    "banco"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": true,
+   "tier": 3
+  },
+  {
+   "id": "dumbbell-seated-curl",
+   "name": "dumbbell seated curl",
+   "nameEs": "Curl sentado con mancuernas",
+   "pattern": "elbow_flexion",
+   "primary": "biceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas",
+    "banco"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "lever-bicep-curl",
+   "name": "lever bicep curl",
+   "nameEs": "Curl de bíceps en máquina",
+   "pattern": "elbow_flexion",
+   "primary": "biceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "lever-preacher-curl",
+   "name": "lever preacher curl",
+   "nameEs": "Curl predicador en máquina",
+   "pattern": "elbow_flexion",
+   "primary": "biceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "cable-curl",
+   "name": "cable curl",
+   "nameEs": "Curl en polea",
+   "pattern": "elbow_flexion",
+   "primary": "biceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "cable-preacher-curl",
+   "name": "cable preacher curl",
+   "nameEs": "Curl predicador en polea",
+   "pattern": "elbow_flexion",
+   "primary": "biceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "barbell-preacher-curl",
+   "name": "barbell preacher curl",
+   "nameEs": "Curl predicador con barra",
+   "pattern": "elbow_flexion",
+   "primary": "biceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "barra",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "elbow": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "dumbbell-zottman-curl",
+   "name": "dumbbell zottman curl",
+   "nameEs": "Curl Zottman",
+   "pattern": "elbow_flexion",
+   "primary": "biceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 2,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "cable-pushdown",
+   "name": "cable pushdown",
+   "nameEs": "Extensión de tríceps en polea",
+   "pattern": "elbow_extension",
+   "primary": "triceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "cable-pushdown-with-rope-attachment",
+   "name": "cable pushdown (with rope attachment)",
+   "nameEs": "Extensión de tríceps con cuerda",
+   "pattern": "elbow_extension",
+   "primary": "triceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "cable-triceps-pushdown-v-bar",
+   "name": "cable triceps pushdown (v-bar)",
+   "nameEs": "Extensión de tríceps con barra V",
+   "pattern": "elbow_extension",
+   "primary": "triceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "cable-high-pulley-overhead-tricep-extension",
+   "name": "cable high pulley overhead tricep extension",
+   "nameEs": "Extensión de tríceps sobre la cabeza en polea",
+   "pattern": "elbow_extension",
+   "primary": "triceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "dumbbell-standing-triceps-extension",
+   "name": "dumbbell standing triceps extension",
+   "nameEs": "Extensión de tríceps de pie con mancuerna",
+   "pattern": "elbow_extension",
+   "primary": "triceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "shoulder": 1,
+    "elbow": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "barbell-lying-triceps-extension-skull-crusher",
+   "name": "barbell lying triceps extension skull crusher",
+   "nameEs": "Press francés con barra",
+   "pattern": "elbow_extension",
+   "primary": "triceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "barra",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "elbow": 2
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "dumbbell-lying-triceps-extension",
+   "name": "dumbbell lying triceps extension",
+   "nameEs": "Extensión de tríceps tumbado con mancuernas",
+   "pattern": "elbow_extension",
+   "primary": "triceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "mancuernas",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "elbow": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "lever-triceps-extension",
+   "name": "lever triceps extension",
+   "nameEs": "Extensión de tríceps en máquina",
+   "pattern": "elbow_extension",
+   "primary": "triceps",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "triceps-dip-bench-leg",
+   "name": "triceps dip (bench leg)",
+   "nameEs": "Fondos de tríceps en banco",
+   "pattern": "elbow_extension",
+   "primary": "triceps",
+   "secondary": [
+    "chest",
+    "shoulders"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "peso_corporal",
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 2
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "lever-overhand-triceps-dip",
+   "name": "lever overhand triceps dip",
+   "nameEs": "Fondos de tríceps en máquina",
+   "pattern": "elbow_extension",
+   "primary": "triceps",
+   "secondary": [
+    "chest"
+   ],
+   "mechanics": "compound",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "dead-bug",
+   "name": "dead bug",
+   "nameEs": "Bicho muerto",
+   "pattern": "core_stability",
+   "primary": "core",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 1
+  },
+  {
+   "id": "hanging-leg-raise",
+   "name": "hanging leg raise",
+   "nameEs": "Elevación de piernas colgado",
+   "pattern": "core_flexion",
+   "primary": "core",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "barra_dominadas"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "reverse-crunch",
+   "name": "reverse crunch",
+   "nameEs": "Crunch inverso",
+   "pattern": "core_flexion",
+   "primary": "core",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "crunch-floor",
+   "name": "crunch floor",
+   "nameEs": "Crunch en suelo",
+   "pattern": "core_flexion",
+   "primary": "core",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "cable-standing-crunch",
+   "name": "cable standing crunch",
+   "nameEs": "Crunch en polea de pie",
+   "pattern": "core_flexion",
+   "primary": "core",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "polea"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "lever-seated-crunch-chest-pad",
+   "name": "lever seated crunch (chest pad)",
+   "nameEs": "Crunch en máquina",
+   "pattern": "core_flexion",
+   "primary": "core",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "maquina"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "decline-crunch",
+   "name": "decline crunch",
+   "nameEs": "Crunch declinado",
+   "pattern": "core_flexion",
+   "primary": "core",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "banco"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "mountain-climber",
+   "name": "mountain climber",
+   "nameEs": "Escalador",
+   "pattern": "core_stability",
+   "primary": "core",
+   "secondary": [
+    "quads",
+    "shoulders"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1,
+    "wrist": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "wheel-rollerout",
+   "name": "wheel rollerout",
+   "nameEs": "Rueda abdominal",
+   "pattern": "core_stability",
+   "primary": "core",
+   "secondary": [
+    "shoulders"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 3,
+   "stress": {
+    "lowBack": 1,
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "russian-twist",
+   "name": "russian twist",
+   "nameEs": "Giro ruso",
+   "pattern": "core_rotation",
+   "primary": "core",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "lowBack": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "cross-body-crunch",
+   "name": "cross body crunch",
+   "nameEs": "Crunch cruzado",
+   "pattern": "core_rotation",
+   "primary": "core",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 3
+  },
+  {
+   "id": "band-horizontal-pallof-press",
+   "name": "band horizontal pallof press",
+   "nameEs": "Press Pallof con banda",
+   "pattern": "core_stability",
+   "primary": "core",
+   "secondary": [],
+   "mechanics": "isolation",
+   "equipment": [
+    "banda"
+   ],
+   "difficulty": 1,
+   "stress": {},
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "side-bridge-v-2",
+   "name": "side bridge v. 2",
+   "nameEs": "Plancha lateral",
+   "pattern": "core_stability",
+   "primary": "core",
+   "secondary": [
+    "glutes"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 1,
+   "stress": {
+    "shoulder": 1
+   },
+   "unilateral": false,
+   "tier": 2
+  },
+  {
+   "id": "front-plank-with-twist",
+   "name": "front plank with twist",
+   "nameEs": "Plancha con giro",
+   "pattern": "core_stability",
+   "primary": "core",
+   "secondary": [
+    "shoulders"
+   ],
+   "mechanics": "isolation",
+   "equipment": [
+    "peso_corporal"
+   ],
+   "difficulty": 2,
+   "stress": {
+    "shoulder": 1,
+    "wrist": 1
+   },
+   "unilateral": false,
+   "tier": 3
+  }
+ ]
+}

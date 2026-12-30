@@ -46,7 +46,7 @@ export const MIN_DAYS = 2;
 export const MAX_DAYS = 6;
 const DEFAULT_DAYS = 3;
 
-/** Mismo mapa que `onboarding.service.ts` (legacyGoal). */
+/** Mismo mapa que `onboarding.service.ts` (legacyGoal). SPORT_PERFORMANCE ya no se colapsa a salud: si no hay plantillas deportivas, el relleno de salud general sigue cubriendo. */
 export const LEGACY_GOAL: Record<FitnessGoal, TrainingGoal> = {
   [FitnessGoal.GAIN_MUSCLE]: TrainingGoal.HYPERTROPHY,
   [FitnessGoal.LOSE_FAT]: TrainingGoal.FAT_LOSS,
@@ -54,7 +54,7 @@ export const LEGACY_GOAL: Record<FitnessGoal, TrainingGoal> = {
   [FitnessGoal.IMPROVE_ENDURANCE]: TrainingGoal.ENDURANCE,
   [FitnessGoal.MAINTAIN_FITNESS]: TrainingGoal.GENERAL_HEALTH,
   [FitnessGoal.GENERAL_HEALTH]: TrainingGoal.GENERAL_HEALTH,
-  [FitnessGoal.SPORT_PERFORMANCE]: TrainingGoal.GENERAL_HEALTH,
+  [FitnessGoal.SPORT_PERFORMANCE]: TrainingGoal.SPORT_PERFORMANCE,
 };
 
 const SUBGOAL: Partial<Record<FitnessGoal, string>> = {

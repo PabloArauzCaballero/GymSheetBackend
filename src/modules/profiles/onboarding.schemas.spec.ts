@@ -16,4 +16,21 @@ describe('onboarding schemas', () => {
     expect(bodyMeasurementSchema.parse({ weight: 80, unit: 'KG', measuredOn: '2026-07-22' })).toMatchObject({ weight: 80, unit: 'KG' });
     expect(() => bodyMeasurementSchema.parse({ weight: -1, unit: 'KG', measuredOn: 'bad-date' })).toThrow();
   });
+
+  describe('campos opcionales de Repi (F3)', () => {
+    const base = { experienceLevel: 'BEGINNER', weeklyFrequency: 3, trainingLocation: 'GYM', trainingPreferences: [], consentHealth: false, consentData: true } as const;
+
+    it('una app instalada sin los campos nuevos sigue siendo válida', () => {
+      const parsed = onboardingPreferencesSchema.parse(base);
+      expect(parsed.sessionMinutes).toBeUndefined();
+      expect(parsed.limitations).toBeUndefined();
+    });
+
+    it('acepta códigos cerrados y rechaza texto libre o fuera de rango', () => {
+      expect(onboardingPreferencesSchema.parse({ ...base, sessionMinutes: 45, limitations: ['RODILLA'], focusMuscles: ['GLUTES'], daysAvailable: [0, 2, 4] })).toMatchObject({ sessionMinutes: 45 });
+      expect(() => onboardingPreferencesSchema.parse({ ...base, limitations: ['me duele todo'] })).toThrow();
+      expect(() => onboardingPreferencesSchema.parse({ ...base, sessionMinutes: 5 })).toThrow();
+      expect(() => onboardingPreferencesSchema.parse({ ...base, focusMuscles: ['CHEST', 'BACK', 'CORE', 'QUADS'] })).toThrow();
+    });
+  });
 });

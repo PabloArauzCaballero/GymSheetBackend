@@ -6,6 +6,7 @@ import {
   RecommendationCandidate,
   RecommendationProfile,
   recommendRoutines,
+  resolveGoal,
 } from './routine-recommendation';
 
 /** Las 20 plantillas reales, como las vería el servicio tras sembrarlas. */
@@ -144,6 +145,12 @@ describe('recommendRoutines (regla §C7)', () => {
   it('deporte (SPORT_PERFORMANCE) prioriza la plantilla con subobjetivo DEPORTE', () => {
     expect(keys({ primaryGoal: FitnessGoal.SPORT_PERFORMANCE, level: 'INTERMEDIATE', weeklyFrequency: 2, location: 'GYM' })[0]).toBe(
       'repp-atleta-complementario-2-dias',
+    );
+  });
+
+  it('SPORT_PERFORMANCE ya no se colapsa a salud general (A02)', () => {
+    expect(resolveGoal({ primaryGoal: FitnessGoal.SPORT_PERFORMANCE } as RecommendationProfile)?.goal).toBe(
+      TrainingGoal.SPORT_PERFORMANCE,
     );
   });
 

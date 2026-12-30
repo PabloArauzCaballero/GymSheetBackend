@@ -95,7 +95,11 @@ export class OnboardingService {
   /** Physical considerations are health data: kept only with the ledger HEALTH consent (ADR-0014). */
   async savePreferences(userId: string, input: OnboardingPreferencesInput, channel: LegalChannel) {
     const { consentHealthVersion, ...values } = input;
-    if (values.physicalConsiderations && !values.consentHealth) {
+    // Campos nuevos opcionales: si no llegan, no se tocan (las apps viejas no los envían).
+    for (const key of ["sessionMinutes", "limitations", "focusMuscles", "sport", "daysAvailable"] as const) {
+      if (values[key] === undefined) delete values[key];
+    }
+    if ((values.physicalConsiderations || values.limitations?.length) && !values.consentHealth) {
       throw new DomainException(HttpStatus.BAD_REQUEST, "CONSENT_REQUIRED",
         "Para guardar tus consideraciones físicas primero tienes que dar tu consentimiento de salud.", { kind: "HEALTH" });
     }
@@ -105,7 +109,8 @@ export class OnboardingService {
       if (values.consentHealth) {
         await this.consents.grant(userId, "HEALTH", consentHealthVersion ?? CONSENT_VERSIONS.HEALTH, channel, transaction);
       } else await this.consents.revoke(userId, "HEALTH", transaction);
-      await this.advance(state, 3, values.consentHealth ? values : { ...values, physicalConsiderations: null }, transaction);
+      // Sin consentimiento de salud no se guarda ningún dato de salud (texto ni limitaciones).
+      await this.advance(state, 3, values.consentHealth ? values : { ...values, physicalConsiderations: null, limitations: null }, transaction);
     });
     return this.getState(userId);
   }
@@ -264,6 +269,11 @@ export class OnboardingService {
       availableEquipment: state.availableEquipment,
       trainingPreferences: state.trainingPreferences,
       physicalConsiderations: state.physicalConsiderations,
+      sessionMinutes: state.sessionMinutes ?? null,
+      limitations: state.consentHealth ? (state.limitations ?? null) : null,
+      focusMuscles: state.focusMuscles ?? null,
+      sport: state.sport ?? null,
+      daysAvailable: state.daysAvailable ?? null,
       weightUnit: state.weightUnit,
       heightUnit: state.heightUnit,
       height: state.heightValue ? Number(state.heightValue) : null,

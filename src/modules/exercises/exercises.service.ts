@@ -5,9 +5,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { UniqueConstraintError } from 'sequelize';
+import { QueryTypes, UniqueConstraintError } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import { ExerciseType } from '../../common/enums/domain.enums';
+import { ExerciseStatus, ExerciseType } from '../../common/enums/domain.enums';
 import { AuthenticatedUser } from '../../common/types/auth-context.types';
 import { EquipmentRepository } from '../equipment/equipment.repository';
 import {
@@ -60,6 +60,39 @@ export type FavoriteMutationResponse = {
   fechaSeleccion: Date;
 };
 
+type EnginePoolRow = {
+  ejercicio_id: string;
+  pool_key: string;
+  nombre: string;
+  name_es: string;
+  movement_pattern: string;
+  mechanics: string;
+  primary_muscle: string;
+  secondary_muscles: string[];
+  equipment_tags: string[];
+  difficulty: number;
+  joint_stress: Record<string, number>;
+  unilateral: boolean;
+  tier: number;
+  pool_version: string;
+};
+
+export type EnginePoolItem = {
+  id: string;
+  key: string;
+  name: string;
+  nameEs: string;
+  pattern: string;
+  primary: string;
+  secondary: string[];
+  mechanics: string;
+  equipment: string[];
+  difficulty: number;
+  stress: Record<string, number>;
+  unilateral: boolean;
+  tier: number;
+};
+
 @Injectable()
 export class ExercisesService {
   constructor(
@@ -70,6 +103,38 @@ export class ExercisesService {
     private readonly community: ExerciseCommunityService,
     private readonly personalMedia: PersonalExerciseMediaRelease,
   ) {}
+
+  /** Pool del motor de rutinas: rasgos sembrados + id real, solo ejercicios activos y visibles. */
+  async getEnginePool(): Promise<{ version: string; exercises: EnginePoolItem[] }> {
+    const rows = await this.sequelize.query<EnginePoolRow>(
+      `SELECT t.ejercicio_id, t.pool_key, e.nombre, COALESCE(t.name_es, e.nombre_es, e.nombre) AS name_es,
+              t.movement_pattern, t.mechanics, t.primary_muscle, t.secondary_muscles, t.equipment_tags,
+              t.difficulty, t.joint_stress, t.unilateral, t.tier, t.pool_version
+         FROM training.exercise_training_traits t
+         JOIN public.ejercicios e ON e.id = t.ejercicio_id
+        WHERE e.estado = :active AND e.estado_moderacion = 'VISIBLE' AND e.created_by_usuario_id IS NULL
+        ORDER BY t.pool_key ASC`,
+      { type: QueryTypes.SELECT, replacements: { active: ExerciseStatus.ACTIVE } },
+    );
+    return {
+      version: rows[0]?.pool_version ?? 'empty',
+      exercises: rows.map((row) => ({
+        id: row.ejercicio_id,
+        key: row.pool_key,
+        name: row.nombre,
+        nameEs: row.name_es,
+        pattern: row.movement_pattern,
+        primary: row.primary_muscle,
+        secondary: row.secondary_muscles,
+        mechanics: row.mechanics,
+        equipment: row.equipment_tags,
+        difficulty: row.difficulty,
+        stress: row.joint_stress,
+        unilateral: row.unilateral,
+        tier: row.tier,
+      })),
+    };
+  }
 
   /** Qué máquina corresponde a un músculo, según el catálogo. */
   getEquipmentSuggestion(muscleCode: string): Promise<MuscleEquipmentInference> {
