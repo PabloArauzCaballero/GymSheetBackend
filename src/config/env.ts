@@ -565,6 +565,12 @@ export const environmentSchema = z
       .max(104857600)
       .default(26214400),
     /**
+     * Umbral (ms) desde el cual cada petición deja un registro estructurado
+     * `http.request` con `duration_ms`, ruta (plantilla) y estado, para medir
+     * p50/p95 por ruta. 0 registra todas; el defecto solo las lentas.
+     */
+    HTTP_DURATION_LOG_MS: z.coerce.number().int().min(0).max(600000).default(500),
+    /**
      * Clave de GIPHY para el buscador de GIFs y stickers de los comentarios.
      * Sin ella el buscador responde vacío (los comentarios siguen funcionando).
      */

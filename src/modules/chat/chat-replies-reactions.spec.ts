@@ -246,6 +246,11 @@ describe("ChatService.forwardMessage", () => {
       messageExtras: jest.fn().mockResolvedValue(new Map()),
       publishMessageIfVisible: jest.fn(async (_c: string, _m: string, publish: () => void) => { publish(); return true; }),
       refreshMessageForResponse: jest.fn(async (created: MessageModel) => created),
+      sendMessage: jest.fn(async (conversation: string, sender: string, fields: Partial<MessageModel>, _requestId: unknown, publish: (m: MessageModel, e: undefined) => void) => {
+        const written = await createMessage(conversation, sender, fields);
+        publish(written, undefined);
+        return { message: written, created: true, extras: undefined };
+      }),
       listOtherParticipants: jest.fn().mockResolvedValue([]),
       assertBusinessSenderActive: jest.fn().mockResolvedValue(undefined),
     };

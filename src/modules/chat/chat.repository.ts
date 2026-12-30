@@ -44,7 +44,17 @@ export type MessageCreateFields = {
 /** What the last item of a conversation is, so clients can pick an icon for its preview. */
 export type ConversationPreviewType = MessageType | "system" | "deleted";
 
+/** Position in the conversations listing: system chats first, then newest activity, `id` as tie-break. */
+export interface ConversationCursor {
+  readonly flag: boolean;
+  readonly at: string;
+  readonly id: string;
+}
+
 export interface ConversationSummaryRow {
+  /** Paging keys of the listing (see `listConversationsForUser`); absent in hand-built rows. */
+  sort_flag?: boolean;
+  sort_at?: string;
   conversation_id: string;
   other_user_id: string;
   other_user_name: string;
@@ -116,6 +126,10 @@ export type ConversationHistoryRecord =
   | { readonly kind: "message"; readonly message: MessageModel; readonly storyAvailable?: boolean }
   | { readonly kind: "system"; readonly event: TrainingInviteConversationEvent }
   | { readonly kind: "timer"; readonly event: DisappearingTimerEvent };
+
+/** `findAll`/`findOne` alias the table as the model name; `Model.update` does not alias it. */
+const MESSAGE_ID_IN_QUERY = '"MessageModel"."id"';
+const MESSAGE_ID_IN_UPDATE = '"chat"."messages"."id"';
 
 @Injectable()
 export class ChatRepository {
@@ -551,8 +565,43 @@ export class ChatRepository {
     };
   }
 
-  createMessage(conversationId: string, senderId: string, fields: MessageCreateFields): Promise<MessageModel> {
+  /** Runs in the caller's transaction when given one, else opens its own. */
+  private inTransaction<T>(outer: Transaction | undefined, work: (transaction: Transaction) => Promise<T>): Promise<T> {
+    return outer ? work(outer) : this.sequelize.transaction(work);
+  }
+
+  /**
+   * The whole send in ONE transaction and ONE conversation lock (M01): create
+   * (idempotent when a client request id is given), build the response extras,
+   * and publish the socket event. Previously it was three transactions, each
+   * taking `FOR UPDATE` on the conversation again, with ~15 round trips.
+   *
+   * Revocation guarantees are unchanged: the lock taken first is held until
+   * commit, so a revocation, a global delete or a local hide cannot commit
+   * between the checks and `publish`; `publish` runs synchronously under it.
+   * The event leaves just before the commit instead of just after; it carries
+   * the full message, and a commit failing after a successful insert is the
+   * only case where it would be a ghost.
+   */
+  sendMessage(
+    conversationId: string,
+    senderId: string,
+    fields: MessageCreateFields,
+    clientRequestId: string | undefined,
+    publish: (message: MessageModel, extras: MessageExtras | undefined) => void,
+  ): Promise<{ message: MessageModel; created: boolean; extras: MessageExtras | undefined }> {
     return this.sequelize.transaction(async (transaction) => {
+      const { message, created } = clientRequestId
+        ? await this.createMessageIdempotent(conversationId, senderId, clientRequestId, fields, transaction)
+        : { message: await this.createMessage(conversationId, senderId, fields, transaction), created: true };
+      const extras = (await this.messageExtras([message], senderId, transaction)).get(message.id);
+      if (created) publish(message, extras);
+      return { message, created, extras };
+    });
+  }
+
+  createMessage(conversationId: string, senderId: string, fields: MessageCreateFields, outer?: Transaction): Promise<MessageModel> {
+    return this.inTransaction(outer, async (transaction) => {
       const conversation = await this.conversations.findByPk(conversationId, {
         transaction,
         lock: transaction.LOCK.UPDATE,
@@ -580,8 +629,9 @@ export class ChatRepository {
     senderId: string,
     clientRequestId: string,
     fields: MessageCreateFields,
+    outer?: Transaction,
   ): Promise<{ message: MessageModel; created: boolean }> {
-    return this.sequelize.transaction(async (transaction) => {
+    return this.inTransaction(outer, async (transaction) => {
       const conversation = await this.conversations.findByPk(conversationId, {
         transaction,
         lock: transaction.LOCK.UPDATE,
@@ -684,7 +734,7 @@ export class ChatRepository {
             viewedAt: null,
             deletedAt: null,
             senderId: { [Op.ne]: viewerId },
-            [Op.and]: this.visibleTo(viewerId),
+            [Op.and]: this.visibleTo(viewerId, MESSAGE_ID_IN_UPDATE),
           },
           returning: true,
           transaction,
@@ -699,11 +749,14 @@ export class ChatRepository {
    * A disappearing message stops existing for everyone at `expires_at`, before
    * the purge removes the row.
    */
-  visibleTo(userId: string): WhereOptions<MessageModel> {
+  visibleTo(userId: string, messageIdRef = MESSAGE_ID_IN_QUERY): WhereOptions<MessageModel> {
+    // NOT EXISTS, not NOT IN (subquery): the planner turns it into an anti-join
+    // and a NULL in the subquery cannot silently empty the history (M06).
     return {
-      id: { [Op.notIn]: literal(`(
-        SELECT message_id FROM chat.message_visibility WHERE user_id = ${this.sequelize.escape(userId)}
-      )`) },
+      [Op.and]: literal(`NOT EXISTS (
+        SELECT 1 FROM chat.message_visibility v
+         WHERE v.message_id = ${messageIdRef} AND v.user_id = ${this.sequelize.escape(userId)}
+      )`),
       [Op.or]: [{ expiresAt: null }, { expiresAt: { [Op.gt]: literal("now()") } }],
     };
   }
@@ -728,7 +781,7 @@ export class ChatRepository {
         ] } : {}),
       },
       include: [{ model: ConversationModel, where: { revokedAt: null }, required: true }],
-      order: [["createdAt", "DESC"]],
+      order: [["createdAt", "DESC"], ["id", "DESC"]],
       limit,
     });
     const ordered = rows.reverse();
@@ -784,9 +837,15 @@ export class ChatRepository {
   }
 
   /** Las conversaciones de un usuario, con el otro participante y el último mensaje. */
-  async listConversationsForUser(userId: string): Promise<ConversationSummaryRow[]> {
+  async listConversationsForUser(
+    userId: string,
+    page?: { limit: number; after?: ConversationCursor },
+  ): Promise<ConversationSummaryRow[]> {
+    const after = page?.after;
     return this.sequelize.query<ConversationSummaryRow>(
       `SELECT c.id AS conversation_id,
+              c.sort_flag AS sort_flag,
+              c.sort_at AS sort_at,
               other.user_id AS other_user_id,
               -- In a BUSINESS conversation the person sees the listing; the business sees only the person's name and avatar.
               CASE WHEN c.kind = 'BUSINESS' AND other.user_id <> c.person_user_id THEN be.name ELSE u.nombre_completo END AS other_user_name,
@@ -830,7 +889,23 @@ export class ChatRepository {
                   ELSE CASE WHEN COALESCE(other_receipts.enabled, true) THEN other_receipts.enabled_since ELSE NULL END END
               ) AS other_read_receipts_enabled_since,
               c.disappearing_seconds AS disappearing_seconds
-         FROM chat.conversations c
+         -- The page is cut BEFORE the per-row lateral lookups below: the cost of
+         -- a listing is the page size, not the number of conversations. The sort
+         -- key is maintained by triggers (last_activity_at), so no scan of messages.
+         FROM (
+           SELECT cc.*,
+                  (cc.system_kind IS NULL) AS sort_flag,
+                  COALESCE(cc.last_activity_at, cc.created_at)::text AS sort_at
+             FROM chat.conversations cc
+             JOIN chat.participants mp ON mp.conversation_id = cc.id AND mp.user_id = :userId
+            WHERE cc.revoked_at IS NULL
+              ${after ? `AND ((cc.system_kind IS NULL) > :afterFlag
+                   OR ((cc.system_kind IS NULL) = :afterFlag
+                       AND (COALESCE(cc.last_activity_at, cc.created_at) < :afterAt::timestamptz
+                            OR (COALESCE(cc.last_activity_at, cc.created_at) = :afterAt::timestamptz AND cc.id < :afterId))))` : ""}
+            ORDER BY (cc.system_kind IS NULL) ASC, COALESCE(cc.last_activity_at, cc.created_at) DESC, cc.id DESC
+            ${page ? "LIMIT :limit" : ""}
+         ) c
          JOIN chat.participants mine ON mine.conversation_id = c.id AND mine.user_id = :userId
          JOIN chat.participants other ON other.conversation_id = c.id AND other.user_id <> :userId
          LEFT JOIN chat.read_receipt_settings mine_receipts ON mine_receipts.user_id = mine.user_id
@@ -870,10 +945,15 @@ export class ChatRepository {
              ) item
             ORDER BY item.created_at DESC, item.id DESC LIMIT 1
          ) last_msg ON true
-        WHERE c.revoked_at IS NULL
-        ORDER BY (c.system_kind IS NULL) ASC,
-                 COALESCE(last_msg.created_at, c.created_at) DESC`,
-      { type: QueryTypes.SELECT, replacements: { userId } },
+        ORDER BY c.sort_flag ASC, c.sort_at::timestamptz DESC, c.id DESC`,
+      {
+        type: QueryTypes.SELECT,
+        replacements: {
+          userId,
+          ...(page ? { limit: page.limit } : {}),
+          ...(after ? { afterFlag: after.flag, afterAt: after.at, afterId: after.id } : {}),
+        },
+      },
     );
   }
 
