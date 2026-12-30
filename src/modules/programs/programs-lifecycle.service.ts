@@ -50,7 +50,8 @@ export class ProgramsLifecycleService {
     if (input.action === 'STOP' || !ended) {
       await this.finish(program, 'STOPPED', 'USER_STOPPED');
     } else {
-      await this.finish(program, 'FINISHED', 'COMPLETED');
+      // Ya decidió («Elegir otra»): COMPLETED reabriría «¿Qué sigue?» en getActive.
+      await this.finish(program, 'FINISHED', 'REPLACED');
     }
     return { cerrado: await this.query.viewById(program.id), siguiente: null };
   }
@@ -110,7 +111,7 @@ export class ProgramsLifecycleService {
   private async finish(
     program: NonNullable<Awaited<ReturnType<ProgramsRepository['findById']>>>,
     status: 'FINISHED' | 'STOPPED',
-    reason: 'COMPLETED' | 'USER_STOPPED',
+    reason: 'REPLACED' | 'USER_STOPPED',
   ) {
     await this.sequelize.transaction(async (transaction) => {
       await this.programs.closeProgram(program, status, reason, transaction);

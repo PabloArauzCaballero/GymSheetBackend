@@ -43,6 +43,12 @@ describe('ProgramsLifecycleService.close', () => {
     expect(activation.activateStrength).not.toHaveBeenCalled();
   });
 
+  it('elegir otra con el programa activo ya vencido no deja el programa esperando decisión', async () => {
+    const { service, programs } = build({ id: 'p1', status: 'ACTIVE', plannedEndDate: '2026-12-01' });
+    await service.close(actor, 'p1', { action: 'CHOOSE_OTHER' });
+    expect(programs.closeProgram).toHaveBeenCalledWith(expect.anything(), 'FINISHED', 'REPLACED', expect.anything());
+  });
+
   it('un programa ya repetido o detenido sigue rechazando el cierre', async () => {
     for (const closeReason of ['REPEATED', 'USER_STOPPED']) {
       const { service } = build({ id: 'p1', status: closeReason === 'REPEATED' ? 'FINISHED' : 'STOPPED', closeReason });
