@@ -6,6 +6,7 @@
  * (disco local vía Multer, MinIO/S3, Cloudinary, ...). Seleccionar el proveedor
  * es responsabilidad del factory, gobernado por `MEDIA_STORAGE_PROVIDER`.
  */
+import type { Readable } from "stream";
 import { isSafeStorageKey } from "../../common/media/own-media-key";
 import { resolveMediaExtension } from "./adapters/mime-extension";
 
@@ -167,6 +168,14 @@ export interface MediaStorageProvider {
   ): Promise<StoredAsset>;
   /** Reads private bytes for an authenticated application route. */
   download(key: string): Promise<Buffer>;
+  /** Size of the stored object without reading it (HEAD), so a Range can be validated before streaming. */
+  statSize(key: string): Promise<number>;
+  /**
+   * Streams the inclusive byte range `[start, end]` of an object. Nothing is
+   * buffered: the caller pipes it to the response, so a 25 MB video costs a
+   * few KB of memory per request instead of the whole file.
+   */
+  downloadRange(key: string, start: number, end: number): Promise<Readable>;
   /**
    * Deletes the object, or is a logged no-op when `canRemove(key)` is false.
    * A removal the storage rejects (for example AccessDenied) MUST throw: the

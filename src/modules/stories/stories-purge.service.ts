@@ -53,7 +53,7 @@ export class StoriesPurgeService {
     for (const story of expired) {
       try {
         releasesQueued += await this.mediaRelease.clearAndRelease(
-          { aggregateType: "story", aggregateId: story.id, provider: story.storageProvider, storageKeys: [story.storageKey] },
+          { aggregateType: "story", aggregateId: story.id, provider: story.storageProvider, storageKeys: storyStorageKeys(story) },
           async (transaction) => {
             await this.repository.deleteById(story.id, transaction);
           },
@@ -73,4 +73,8 @@ export class StoriesPurgeService {
 
     return { examined: expired.length, deleted, releasesQueued, failed };
   }
+}
+
+function storyStorageKeys(story: { storageKey: string; thumbnailKey?: string | null }): string[] {
+  return story.thumbnailKey ? [story.storageKey, story.thumbnailKey] : [story.storageKey];
 }

@@ -18,7 +18,7 @@ import { Sequelize } from "sequelize-typescript";
  *
  * | Tabla                    | Columna(s)                        | Forma      |
  * |--------------------------|-----------------------------------|------------|
- * | `profile.stories`        | `storage_key`                     | clave      |
+ * | `profile.stories`        | `storage_key`, `thumbnail_key`    | clave      |
  * | `profile.photos`         | `storage_key`                     | clave      |
  * | `chat.messages`          | `media_key`                       | clave      |
  * | `moderation.chat_message_evidence` | `media_key`             | clave      |
@@ -73,7 +73,7 @@ export class MediaReferencesRepository {
     const urlSuffix = `/${storageKey}`;
     const rows = await this.sequelize.query<{ referenced: boolean }>(
       `SELECT EXISTS (
-                SELECT 1 FROM profile.stories WHERE storage_key = :storageKey
+                SELECT 1 FROM profile.stories WHERE storage_key = :storageKey OR thumbnail_key = :storageKey
                  UNION ALL
                 SELECT 1 FROM profile.photos WHERE storage_key = :storageKey
                  UNION ALL

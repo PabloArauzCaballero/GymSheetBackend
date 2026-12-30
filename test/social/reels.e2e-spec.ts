@@ -1,3 +1,4 @@
+import { Readable } from "stream";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { createHash, randomUUID } from "crypto";
@@ -139,6 +140,8 @@ describe("reels publication and owner feed (e2e)", () => {
       };
     }),
     download: jest.fn(async () => downloadedMedia),
+    statSize: jest.fn(async () => downloadedMedia.byteLength),
+    downloadRange: jest.fn(async () => Readable.from([downloadedMedia], { objectMode: false })),
     remove: jest.fn(async () => undefined),
   };
   const url = (path: string) => `/${env.API_PREFIX}${path}`;

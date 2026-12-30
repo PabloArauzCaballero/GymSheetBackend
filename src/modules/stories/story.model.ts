@@ -37,6 +37,10 @@ export class StoryModel extends Model {
   @Column({ type: DataType.TEXT, allowNull: false, field: "storage_key" })
   declare storageKey: string;
 
+  /** Thumbnail written at upload (`image/webp`); NULL until generated (lazy backfill for older rows and videos). */
+  @Column({ type: DataType.TEXT, allowNull: true, field: "thumbnail_key" })
+  declare thumbnailKey: string | null;
+
   @Default("ALL_CONNECTIONS")
   @Column({ type: DataType.STRING(24), allowNull: false, field: "audience_mode" })
   declare audienceMode: StoryAudienceMode;

@@ -61,6 +61,8 @@ describe("MediaService", () => {
       canRemove: jest.fn().mockReturnValue(true),
       upload: jest.fn().mockResolvedValue(fakeStored()),
       download: jest.fn(),
+      statSize: jest.fn(),
+      downloadRange: jest.fn(),
       remove: jest.fn(),
     };
     repository = {

@@ -5,6 +5,7 @@ import {
   Get,
   Header,
   Headers,
+  Inject,
   HttpStatus,
   Param,
   Post,
@@ -19,7 +20,8 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { UuidParamPipe } from "../../common/pipes/uuid-param.pipe";
 import { AuthenticatedUser } from "../../common/types/auth-context.types";
 import { env } from "../../config/env";
-import { parseByteRange } from "../chat/chat-media-range";
+import { MEDIA_STORAGE_PROVIDER, MediaStorageProvider } from "../media/media-storage.port";
+import { respondWithStoredObject } from "../media/ranged-object-response";
 import { StoriesService, StoryUploadOptions, UploadedStoryMedia } from "./stories.service";
 import { StoryReactionsService } from "./story-reactions.service";
 import { RequiresVerifiedEmail } from "../../common/decorators/requires-verified-email.decorator";
@@ -30,6 +32,7 @@ export class StoriesController {
   constructor(
     private readonly service: StoriesService,
     private readonly reactions: StoryReactionsService,
+    @Inject(MEDIA_STORAGE_PROVIDER) private readonly mediaStorage: MediaStorageProvider,
   ) {}
 
   @Get("feed")
@@ -69,25 +72,9 @@ export class StoriesController {
       return new StreamableFile(Buffer.alloc(0), { type: media.mimeType });
     }
     // Por rangos (206), como los medios del chat: AVPlayer pide el vídeo a
-    // trozos y da por inservible un 200 completo, así que en iPhone las
-    // stories de vídeo se quedaban en «Este vídeo no se pudo cargar».
-    const size = media.buffer.length;
-    response.setHeader("Accept-Ranges", "bytes");
-    const range = parseByteRange(rangeHeader, size);
-    if (range === "unsatisfiable") {
-      response.status(HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE);
-      response.setHeader("Content-Range", `bytes */${size}`);
-      return new StreamableFile(Buffer.alloc(0), { type: media.mimeType });
-    }
-    if (range) {
-      response.status(HttpStatus.PARTIAL_CONTENT);
-      response.setHeader("Content-Range", `bytes ${range.start}-${range.end}/${size}`);
-      return new StreamableFile(media.buffer.subarray(range.start, range.end + 1), {
-        type: media.mimeType,
-        disposition: "inline",
-      });
-    }
-    return new StreamableFile(media.buffer, { type: media.mimeType, disposition: "inline" });
+    // trozos y da por inservible un 200 completo. Se sirve en streaming desde
+    // el almacén: nada de cargar el archivo entero en memoria (M05).
+    return respondWithStoredObject(this.mediaStorage, media.key, media.mimeType, rangeHeader, response);
   }
 
   @Get(":id/thumbnail")

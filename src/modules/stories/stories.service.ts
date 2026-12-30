@@ -95,6 +95,10 @@ export class StoriesService {
       },
       { category: "stories", ownerUserId: userId },
     );
+    // The ring thumbnail is made once, here, while the bytes are already in
+    // memory, instead of on every feed request (M03). A photo that cannot be
+    // decoded simply has no thumbnail (null): the client falls back to the avatar.
+    const thumbnail = mediaType === "image" ? await this.storeThumbnail(userId, file.buffer) : null;
 
     try {
       const story = await this.repository.create(
@@ -106,6 +110,7 @@ export class StoriesService {
         recipientIds,
         requestId && contentHash ? { requestId, contentHash } : undefined,
         caption,
+        thumbnail?.key ?? null,
       );
       return mapStoryToResponse(story);
     } catch (error) {
@@ -116,7 +121,7 @@ export class StoriesService {
       // queuing the removal of a distinct losing upload no row references.
       const previous = await this.repository.findByUploadRequest(userId, requestId);
       await this.mediaRelease.clearAndRelease(
-        { aggregateType: "story.upload", aggregateId: requestId, provider: stored.provider, storageKeys: [stored.key] },
+        { aggregateType: "story.upload", aggregateId: requestId, provider: stored.provider, storageKeys: thumbnail ? [stored.key, thumbnail.key] : [stored.key] },
         async () => undefined,
       );
       if (!previous) throw error;
@@ -124,6 +129,20 @@ export class StoriesService {
         throw new ConflictException("El requestId de subida ya se usó con otro archivo.");
       }
       return mapStoryToResponse(previous);
+    }
+  }
+
+  /** Renders and stores the square WebP thumbnail; `null` when the bytes are not a decodable image. */
+  private async storeThumbnail(userId: string, image: Buffer): Promise<{ key: string } | null> {
+    try {
+      const rendered = await renderStoryThumbnail(image);
+      const asset = await this.mediaStorage.upload(
+        { originalName: "thumbnail.webp", mimeType: STORY_THUMBNAIL_MIME_TYPE, sizeBytes: rendered.byteLength, buffer: rendered },
+        { category: "stories", ownerUserId: userId },
+      );
+      return { key: asset.key };
+    } catch {
+      return null;
     }
   }
 
@@ -157,13 +176,17 @@ export class StoriesService {
     return { recorded: true };
   }
 
+  /**
+   * Resolves who may read the media and which object to stream; the controller
+   * pipes the bytes (with `Range`) straight from storage, so nothing is buffered here.
+   */
   async downloadMedia(
     storyId: string,
     viewerId: string,
-  ): Promise<{ buffer: Buffer; mimeType: string; etag: string }> {
+  ): Promise<{ key: string; mimeType: string; etag: string }> {
     const story = await this.requireViewableStory(storyId, viewerId);
     return {
-      buffer: await this.mediaStorage.download(story.storageKey),
+      key: story.storageKey,
       mimeType: mimeTypeForStorageKey(story.storageKey),
       etag: storyMediaEtag(story.storageKey),
     };
@@ -189,13 +212,35 @@ export class StoriesService {
     if (ifNoneMatch?.split(",").some((tag) => tag.trim() === etag)) {
       return { etag, buffer: null, mimeType: STORY_THUMBNAIL_MIME_TYPE };
     }
+    if (story.thumbnailKey) {
+      try {
+        return { etag, buffer: await this.mediaStorage.download(story.thumbnailKey), mimeType: STORY_THUMBNAIL_MIME_TYPE };
+      } catch {
+        // Fall through: the stored thumbnail is missing, regenerate it below.
+      }
+    }
+    // Lazy backfill for stories uploaded before thumbnails were stored: one
+    // render, then it is persisted so the next request is a plain read.
     const original = await this.mediaStorage.download(story.storageKey);
     // Upload does not decode images, so a stored "photo" may not be one: that
     // is a story without a thumbnail, not a server error.
     const buffer = await renderStoryThumbnail(original).catch(() => {
       throw new NotFoundException("Esta story no tiene miniatura.");
     });
+    await this.persistLazyThumbnail(story, buffer);
     return { etag, buffer, mimeType: STORY_THUMBNAIL_MIME_TYPE };
+  }
+
+  private async persistLazyThumbnail(story: { id: string; userId: string }, buffer: Buffer): Promise<void> {
+    try {
+      const asset = await this.mediaStorage.upload(
+        { originalName: "thumbnail.webp", mimeType: STORY_THUMBNAIL_MIME_TYPE, sizeBytes: buffer.byteLength, buffer },
+        { category: "stories", ownerUserId: story.userId },
+      );
+      await this.repository.setThumbnailKey(story.id, asset.key);
+    } catch {
+      // Best effort: the response does not depend on the backfill succeeding.
+    }
   }
 
   /**
@@ -220,7 +265,7 @@ export class StoriesService {
     // file referenced. The removal goes through the `media.release` outbox in
     // the transaction that clears the row (ADR-0017 §4).
     await this.mediaRelease.clearAndRelease(
-      { aggregateType: "story", aggregateId: story.id, provider: story.storageProvider, storageKeys: [story.storageKey] },
+      { aggregateType: "story", aggregateId: story.id, provider: story.storageProvider, storageKeys: story.thumbnailKey ? [story.storageKey, story.thumbnailKey] : [story.storageKey] },
       async (transaction) => {
         if (!(await this.repository.holdIfReported(story.id, transaction))) {
           await this.repository.delete(story, transaction);

@@ -1,3 +1,4 @@
+import { Readable } from 'stream';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { json, urlencoded } from 'express';
@@ -35,6 +36,8 @@ describe('stories across tenant boundaries (e2e)', () => {
       reused: false,
     })),
     download: jest.fn(async () => storedMedia),
+    statSize: jest.fn(async () => storedMedia.byteLength),
+    downloadRange: jest.fn(async (_key: string, start: number, end: number) => Readable.from([storedMedia.subarray(start, end + 1)], { objectMode: false })),
     remove: jest.fn(async () => undefined),
   };
   const storyIds: string[] = [];
@@ -267,14 +270,14 @@ describe('stories across tenant boundaries (e2e)', () => {
       .get(url(`/me/stories/${selectedStoryId}/media`))
       .set('Authorization', `Bearer ${stranger.accessToken}`)
       .expect(404);
-    expect(mediaProvider.download).not.toHaveBeenCalled();
+    expect(mediaProvider.downloadRange).not.toHaveBeenCalled();
 
     const selectedMedia = await request(httpServer)
       .get(url(`/me/stories/${selectedStoryId}/media`))
       .set('Authorization', `Bearer ${viewer.accessToken}`)
       .expect(200);
     expect(selectedMedia.body).toEqual(storedMedia);
-    expect(mediaProvider.download).toHaveBeenCalledTimes(1);
+    expect(mediaProvider.downloadRange).toHaveBeenCalledTimes(1);
 
     // H8.S3.M4: prove the viewer had feed, view receipt and media access, then
     // delete as the author and verify all access paths and audience rows vanish.
@@ -306,7 +309,7 @@ describe('stories across tenant boundaries (e2e)', () => {
       .set('Authorization', `Bearer ${viewer.accessToken}`)
       .expect(200);
     expect(mediaBeforeDelete.body).toEqual(storedMedia);
-    expect(mediaProvider.download).toHaveBeenCalledTimes(2);
+    expect(mediaProvider.downloadRange).toHaveBeenCalledTimes(2);
 
     await request(httpServer)
       .delete(url(`/me/stories/${revocationStoryId}`))
@@ -331,7 +334,7 @@ describe('stories across tenant boundaries (e2e)', () => {
       .get(url(`/me/stories/${revocationStoryId}/media`))
       .set('Authorization', `Bearer ${viewer.accessToken}`)
       .expect(404);
-    expect(mediaProvider.download).toHaveBeenCalledTimes(2);
+    expect(mediaProvider.downloadRange).toHaveBeenCalledTimes(2);
 
     const remainingDeletedStoryRows = await sequelize.query<{ count: string }>(
       'SELECT count(*)::text AS count FROM profile.stories WHERE id = :storyId',

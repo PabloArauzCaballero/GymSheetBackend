@@ -48,6 +48,7 @@ export interface ExpiredStoryReference {
   readonly id: string;
   readonly storageProvider: string;
   readonly storageKey: string;
+  readonly thumbnailKey?: string | null;
 }
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -90,6 +91,7 @@ export class StoriesRepository {
     recipientIds: readonly string[] = [],
     uploadIdempotency?: { requestId: string; contentHash: string },
     caption: string | null = null,
+    thumbnailKey: string | null = null,
   ): Promise<StoryModel> {
     return this.sequelize.transaction(async (transaction) => {
       const story = await this.stories.create({
@@ -100,6 +102,7 @@ export class StoriesRepository {
         mediaUrl: asset.url,
         storageProvider: asset.provider,
         storageKey: asset.key,
+        thumbnailKey,
         mediaType,
         caption,
         audienceMode,
@@ -113,6 +116,11 @@ export class StoriesRepository {
       }
       return story;
     });
+  }
+
+  /** Lazy backfill: records the thumbnail of an older story the first time it is requested. */
+  async setThumbnailKey(id: string, thumbnailKey: string): Promise<void> {
+    await this.stories.update({ thumbnailKey }, { where: { id, thumbnailKey: null } });
   }
 
   findByUploadRequest(userId: string, requestId: string): Promise<StoryModel | null> {
@@ -161,7 +169,8 @@ export class StoriesRepository {
     limit: number,
   ): Promise<ExpiredStoryReference[]> {
     return this.sequelize.query<ExpiredStoryReference>(
-      `SELECT s.id, s.storage_provider AS "storageProvider", s.storage_key AS "storageKey"
+      `SELECT s.id, s.storage_provider AS "storageProvider", s.storage_key AS "storageKey",
+             s.thumbnail_key AS "thumbnailKey"
          FROM profile.stories s
         WHERE s.expires_at <= :now
           AND NOT ${hasOpenReportSql("STORY", "s.id")}
