@@ -63,6 +63,17 @@ Solo inserta lo que falta, así que redesplegar no duplica ni pisa correcciones 
 actualizar el catálogo desde la fuente externa sigue estando el worker (`exercises-dataset-refresh`)
 o el endpoint de importación; el snapshot es el punto de partida, no la autoridad.
 
+## Pasos de datos del catálogo tras desplegar (E01, E02, E03)
+
+Se ejecutan una vez por entorno, en este orden, con el contenedor de la API (nunca contra una base que no sea la del entorno):
+
+1. **Migraciones** (arranque): `202612300301` re-etiqueta las láminas de free-exercise-db como `Sin verificar`.
+2. **Enriquecimiento de músculos (E01)**: `yarn db:enrich:exercises:prod`. Es idempotente y offline; sin él la vista «por músculo» sale pobre. Verificación: `SELECT count(DISTINCT exercise_id) FROM training.exercise_muscles;` debe rondar 1.324 (3.842 relaciones).
+3. **Láminas con licencia verificada (E02)**: `yarn db:media:exercise-stills:prod --dir=<entrega>` (simulación) y luego con `--apply`. Ver `src/modules/exercises/import/README.md`.
+4. Verificación de licencias: `SELECT license, count(*) FROM training.exercise_media WHERE media_type='IMAGE' GROUP BY 1;` no debe mostrar «Unlicense (public domain)» para free-exercise-db.
+
+`EXERCISES_OPEN_MEDIA_ENABLED` queda en `false` (E03).
+
 ## Workers: definidos, apagados por defecto
 
 Los workers (`membership-reminder`, `notification-delivery`, `stories-purge`,

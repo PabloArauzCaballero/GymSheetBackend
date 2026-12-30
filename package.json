@@ -41,6 +41,8 @@
     "db:media:laminas-hd": "ts-node src/workers/exercise-images-hd.command.ts",
     "db:media:laminas-hd:prod": "node dist/workers/exercise-images-hd.command.js",
     "db:media:laminas-abiertas": "ts-node src/workers/exercise-open-stills.command.ts",
+    "db:media:exercise-stills": "ts-node src/workers/exercise-stills-import.command.ts",
+    "db:media:exercise-stills:prod": "node dist/workers/exercise-stills-import.command.js",
     "db:media:laminas-abiertas:prod": "node dist/workers/exercise-open-stills.command.js",
     "db:enrich:exercises": "ts-node src/workers/exercise-enrichment.command.ts",
     "db:enrich:exercises:prod": "node dist/workers/exercise-enrichment.command.js",

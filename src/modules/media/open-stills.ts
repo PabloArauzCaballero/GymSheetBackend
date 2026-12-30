@@ -21,6 +21,8 @@ export const openStillsManifestSchema = z
     fuente: z.string().trim().min(1).max(120),
     autor: z.string().trim().min(1).max(200),
     licencia: z.string().trim().min(1).max(160),
+    /** Sin `true` la carga se rechaza: free-exercise-db no tiene licencia verificada (E03). */
+    licenciaVerificada: z.boolean().default(false),
     licenciaUrl: z.string().url().max(300),
     laminas: z
       .array(

@@ -27,6 +27,7 @@ describe('OpenStillsService', () => {
     fuente: 'yuhonas/free-exercise-db',
     autor: 'free-exercise-db contributors',
     licencia: 'Unlicense (public domain)',
+    licenciaVerificada: true,
     licenciaUrl: 'https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE.md',
     laminas: [lamina],
   });
@@ -46,6 +47,13 @@ describe('OpenStillsService', () => {
     media.findOne.mockResolvedValue(null);
     media.count.mockResolvedValue(0);
     storage.upload.mockResolvedValue({ url: 'https://media/leg-press.jpg', checksumSha256: sha(hd) });
+  });
+
+  it('rechaza un manifiesto con la licencia sin verificar y no toca nada', async () => {
+    const sinVerificar = openStillsManifestSchema.parse({ ...manifest, licencia: 'Sin verificar (free-exercise-db)', licenciaVerificada: undefined });
+    await expect(service.apply(sinVerificar, () => hd, { apply: true })).rejects.toThrow(/no está verificada/u);
+    expect(exercises.findAll).not.toHaveBeenCalled();
+    expect(storage.upload).not.toHaveBeenCalled();
   });
 
   it('sin --apply cuenta lo que haría y no escribe', async () => {

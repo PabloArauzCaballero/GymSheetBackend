@@ -9,6 +9,7 @@ import {
   ExerciseStatus,
   ExerciseType,
 } from "../../../common/enums/domain.enums";
+import { UNVERIFIED_FREE_EXERCISE_DB_LICENSE } from "../../media/exercise-media-license";
 import { ExerciseMediaModel } from "../exercise-media.model";
 import { ExerciseModel } from "../exercise.model";
 import {
@@ -192,7 +193,7 @@ export class ExercisesDatasetRepository {
         checksumSha256: null,
         altText: `${exercise.name} exercise demonstration`,
         attribution: "free-exercise-db contributors",
-        license: "Unlicense (public domain)",
+        license: UNVERIFIED_FREE_EXERCISE_DB_LICENSE,
         isPrimary,
         sortOrder: isPrimary ? 0 : 50,
         status: ExerciseMediaStatus.ACTIVE,
@@ -200,6 +201,7 @@ export class ExercisesDatasetRepository {
           source: "yuhonas/free-exercise-db",
           sourceExerciseId: record.id,
           sourcePath: relativePath,
+          licenseVerified: false,
         },
         createdByUserId: null,
       };

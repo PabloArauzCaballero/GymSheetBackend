@@ -49,6 +49,11 @@ export class OpenStillsService {
   ) {}
 
   async apply(manifest: OpenStillsManifest, read: OpenStillReader, { apply }: { apply: boolean }): Promise<OpenStillsResult> {
+    if (!manifest.licenciaVerificada) {
+      throw new Error(
+        `La licencia «${manifest.licencia}» no está verificada: no se cargan láminas (E03). Usa db:media:exercise-stills con una fuente de licencia verificada.`,
+      );
+    }
     const files = manifest.laminas.map((lamina) => {
       const buffer = read(lamina.archivo);
       if (createHash('sha256').update(buffer).digest('hex') !== lamina.sha256) {
@@ -110,6 +115,7 @@ export class OpenStillsService {
           ...(existing?.metadata ?? {}),
           source: manifest.fuente,
           licenseUrl: manifest.licenciaUrl,
+          licenseVerified: true,
           mirroredLocally: true,
           mirroredFrom: file.origenUrl,
           emparejado: { modo: 'manual', coincidencia: file.coincidencia, nota: file.nota },

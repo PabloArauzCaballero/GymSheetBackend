@@ -123,8 +123,11 @@ poder leer los términos):
 | MoveKit | animaciones 3D con licencia comercial para apps | 4,99 $/clip; 149 $ por 104 ejercicios; 299 $ por 412 |
 | VectorFit Exercises | pack gratuito solo para creación de contenido; producto requiere licencia comercial | gratis / de pago |
 
-El catálogo actual ya viene de `free-exercise-db`, y sus **imágenes** son de dominio público
-(`Unlicense`, atribución ya registrada en el importador).
+El catálogo actual ya viene de `free-exercise-db`, pero la licencia de sus **imágenes NO está
+verificada** (corrección 2026-12-30, E03): el README de esa fuente pide no asumir dominio público
+(issue #13). Las láminas cargadas figuran como `Sin verificar (free-exercise-db)` con
+`metadata.licenseVerified=false` (migración `202612300301`), se reemplazan por láminas con licencia
+verificada (`yarn db:media:exercise-stills`) y no se carga ninguna más de esa fuente.
 
 **Lo que hay que confirmar por escrito antes de pagar nada**: (1) que la licencia permita
 **auto-hospedar** los binarios en nuestro MinIO y servirlos desde la app, no solo incrustar
@@ -490,8 +493,10 @@ Estado de la parte que no necesita producción:
 | Listado anónimo del bucket | HTTP 403 (sigue cerrado) |
 | Reimportar el catálogo | 0 cambios: ya no deshace el espejo |
 
-Origen: imágenes de `free-exercise-db`, **dominio público** (Unlicense). Son fotos fijas del
-movimiento, no animaciones, y cubren solo lo que casa por nombre y equipo.
+Origen: imágenes de `free-exercise-db`. **Corrección 2026-12-30: licencia sin verificar** (antes
+se anotó «dominio público (Unlicense)» sin base: la licencia del repositorio cubre el código y los
+datos, no la autoría de las fotos). Son fotos fijas del movimiento, no animaciones, y cubren solo lo
+que casa por nombre y equipo. Quedan etiquetadas `Sin verificar` hasta reemplazarlas.
 
 Cinco fallos encontrados por el camino, todos corregidos y desplegados:
 

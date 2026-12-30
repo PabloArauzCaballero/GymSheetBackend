@@ -43,7 +43,7 @@ const done = [];
 const save = () =>
   writeFileSync(
     manifestPath,
-    `${JSON.stringify({ generador: GENERADOR, fuente: fuentes.fuente, autor: fuentes.autor, licencia: fuentes.licencia, licenciaUrl: fuentes.licenciaUrl, laminas: done }, null, 2)}\n`,
+    `${JSON.stringify({ generador: GENERADOR, fuente: fuentes.fuente, autor: fuentes.autor, licencia: fuentes.licencia, licenciaVerificada: fuentes.licenciaVerificada === true, licenciaUrl: fuentes.licenciaUrl, laminas: done }, null, 2)}\n`,
   );
 
 let index = 0;
