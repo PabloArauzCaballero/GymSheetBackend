@@ -1,5 +1,6 @@
 import { ForbiddenException, NotFoundException } from "@nestjs/common";
 import { ChatMediaCipher } from "./chat-media-cipher";
+import { rangedStorage, readMedia } from "./chat-media-test-support";
 import { mapMessageToResponse } from "./chat.mapper";
 import { ChatService, VIEW_ONCE_AUDIO_PLAYBACK_WINDOW_MS, isViewOnceAudioPlaybackExpired } from "./chat.service";
 import { MessageModel } from "./message.model";
@@ -42,6 +43,7 @@ function fixture(payload = cipher.encrypt(bytes), stored: MessageModel = message
   };
   const storage = {
     name: "minio",
+    ...rangedStorage(() => payload),
     async download() {
       readCount++;
       duringRead();
@@ -79,7 +81,7 @@ describe("chat media privacy", () => {
   it("revokes delivery when the connection disappears during the object read", async () => {
     const f = fixture();
     f.revokeDuringRead();
-    await expect(f.service.downloadMedia("c", "m", "b")).rejects.toThrow(
+    await expect(readMedia(f.service, "c", "m", "b")).rejects.toThrow(
       NotFoundException,
     );
     expect(f.reads).toBe(1);
@@ -87,7 +89,7 @@ describe("chat media privacy", () => {
 
   it("delivers authenticated plaintext for an active member", async () => {
     const f = fixture();
-    await expect(f.service.downloadMedia("c", "m", "b")).resolves.toEqual({
+    await expect(readMedia(f.service, "c", "m", "b")).resolves.toEqual({
       buffer: bytes,
       mimeType: "image/jpeg",
     });
@@ -95,7 +97,7 @@ describe("chat media privacy", () => {
 
   it("rejects a stranger without reading the object", async () => {
     const f = fixture();
-    await expect(f.service.downloadMedia("c", "m", "stranger")).rejects.toThrow(
+    await expect(readMedia(f.service, "c", "m", "stranger")).rejects.toThrow(
       NotFoundException,
     );
     expect(f.reads).toBe(0);
@@ -104,7 +106,7 @@ describe("chat media privacy", () => {
   it("rejects a revoked member without reading the object", async () => {
     const f = fixture();
     f.revoke();
-    await expect(f.service.downloadMedia("c", "m", "b")).rejects.toThrow(
+    await expect(readMedia(f.service, "c", "m", "b")).rejects.toThrow(
       NotFoundException,
     );
     expect(f.reads).toBe(0);
@@ -112,7 +114,7 @@ describe("chat media privacy", () => {
 
   it("does not deliver historical plaintext or redirect to its public URL", async () => {
     const f = fixture(bytes);
-    await expect(f.service.downloadMedia("c", "m", "b")).rejects.toThrow(
+    await expect(readMedia(f.service, "c", "m", "b")).rejects.toThrow(
       NotFoundException,
     );
     const result = mapMessageToResponse(message);
@@ -139,19 +141,19 @@ describe("chat media privacy", () => {
 
     it("plays for the recipient right after opening it", async () => {
       const f = fixture(cipher.encrypt(bytes), voiceNote(1_000));
-      await expect(f.service.downloadMedia("c", "m", "b")).resolves.toEqual({ buffer: bytes, mimeType: "audio/mp4" });
+      await expect(readMedia(f.service, "c", "m", "b")).resolves.toEqual({ buffer: bytes, mimeType: "audio/mp4" });
     });
 
     it("stops being served once the playback window after opening has passed", async () => {
       const f = fixture(cipher.encrypt(bytes), voiceNote(VIEW_ONCE_AUDIO_PLAYBACK_WINDOW_MS + 1_000));
-      await expect(f.service.downloadMedia("c", "m", "b")).rejects.toThrow(ForbiddenException);
+      await expect(readMedia(f.service, "c", "m", "b")).rejects.toThrow(ForbiddenException);
       expect(f.reads).toBe(0);
     });
 
     it("cannot be downloaded before it is opened, nor by its sender", async () => {
-      await expect(fixture(cipher.encrypt(bytes), voiceNote(null)).service.downloadMedia("c", "m", "b"))
+      await expect(readMedia(fixture(cipher.encrypt(bytes), voiceNote(null)).service, "c", "m", "b"))
         .rejects.toThrow(ForbiddenException);
-      await expect(fixture(cipher.encrypt(bytes), voiceNote(1_000)).service.downloadMedia("c", "m", "a"))
+      await expect(readMedia(fixture(cipher.encrypt(bytes), voiceNote(1_000)).service, "c", "m", "a"))
         .rejects.toThrow(ForbiddenException);
     });
 

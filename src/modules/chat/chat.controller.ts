@@ -1,7 +1,6 @@
 import { BadRequestException, Body, Controller, Delete, Get, Header, Headers, HttpStatus, Param, Patch, Post, Put, Query, Res, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import type { Response } from "express";
-import { parseByteRange } from "./chat-media-range";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { UuidParamPipe } from "../../common/pipes/uuid-param.pipe";
 import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe";
@@ -47,8 +46,17 @@ export class ChatController {
   ) {}
 
   @Get()
-  list(@CurrentUser() user: AuthenticatedUser) {
-    return this.service.listConversations(user.id);
+  list(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query("limit") limit?: string,
+    @Query("cursor") cursor?: string,
+  ) {
+    // Paginación opt-in: sin `limit` responde el arreglo completo de siempre
+    // (apps ya instaladas); con `limit` responde `{ items, nextCursor }`.
+    if (limit === undefined) return this.service.listConversations(user.id);
+    const size = Number(limit);
+    if (!Number.isInteger(size) || size < 1 || size > 100) throw new BadRequestException("limit debe estar entre 1 y 100.");
+    return this.service.listConversationsPage(user.id, size, cursor);
   }
 
   @Get("pending-replies")
@@ -179,24 +187,21 @@ export class ChatController {
     @Headers("range") rangeHeader: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<StreamableFile> {
-    const media = await this.service.downloadMedia(conversationId, messageId, user.id);
-    const size = media.buffer.length;
+    const media = await this.service.openMedia(conversationId, messageId, user.id, rangeHeader);
     response.setHeader("Accept-Ranges", "bytes");
-    const range = parseByteRange(rangeHeader, size);
-    if (range === "unsatisfiable") {
+    if (media.range === "unsatisfiable") {
       response.status(HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE);
-      response.setHeader("Content-Range", `bytes */${size}`);
+      response.setHeader("Content-Range", `bytes */${media.size}`);
       return new StreamableFile(Buffer.alloc(0), { type: media.mimeType });
     }
-    if (range) {
+    if (media.range) {
       response.status(HttpStatus.PARTIAL_CONTENT);
-      response.setHeader("Content-Range", `bytes ${range.start}-${range.end}/${size}`);
-      return new StreamableFile(media.buffer.subarray(range.start, range.end + 1), {
-        type: media.mimeType,
-        disposition: "inline",
-      });
+      response.setHeader("Content-Range", `bytes ${media.range.start}-${media.range.end}/${media.size}`);
+      response.setHeader("Content-Length", String(media.range.end - media.range.start + 1));
+    } else {
+      response.setHeader("Content-Length", String(media.size));
     }
-    return new StreamableFile(media.buffer, { type: media.mimeType, disposition: "inline" });
+    return new StreamableFile(media.stream, { type: media.mimeType, disposition: "inline" });
   }
 
   @Patch(":id/nickname")
