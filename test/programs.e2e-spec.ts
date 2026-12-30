@@ -162,6 +162,8 @@ describe('Programs (e2e)', () => {
       expect(res.body.data.siguiente.metas.find((m: { ejercicioId: string }) => m.ejercicioId === g1).pesoTrabajoKg).toBe(suggested);
       const old = await e2e.as(ana.token).get(`/programs/${programId}/progress`).expect(200);
       expect(old.body.data.programa).toMatchObject({ estado: 'FINISHED', motivoCierre: 'REPEATED' });
+      // Un programa ya repetido no se puede volver a repetir (el cierre automático sí lo permite).
+      await e2e.as(ana.token).post(`/programs/${programId}/close`).send({ accion: 'REPEAT' }).expect(400);
       await e2e.as(ana.token).post(`/programs/${res.body.data.siguiente.id}/close`).send({ accion: 'STOP' }).expect(201);
     });
   });

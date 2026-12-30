@@ -286,6 +286,18 @@ export const environmentSchema = z
       .min(60000)
       .max(86400000)
       .default(3600000),
+    /**
+     * Recuperación silenciosa del cierre semanal. Una semana cuyo fin quedó a más
+     * de estos días se cierra sin avisos ni bonos ni cambio de multiplicador: es
+     * lo que pasa con el trabajo atrasado la primera vez que se enciende. `0` la
+     * desactiva y todo se cierra como siempre.
+     */
+    PROGRAM_WEEK_CLOSE_RECOVERY_DAYS: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(3650)
+      .default(14),
     STORIES_PURGE_BATCH_SIZE: z.coerce
       .number()
       .int()

@@ -31,7 +31,13 @@ export class ProgramsLifecycleService {
 
   async close(actor: Actor, programId: string, input: CloseProgramInput) {
     const program = await this.query.owned(actor.id, programId);
-    if (program.status !== 'ACTIVE') throw new BadRequestException('Este programa ya está cerrado.');
+    // El cierre automático deja el programa en FINISHED/COMPLETED sin que el usuario haya
+    // decidido: «¿Qué sigue?» sigue disponible hasta que repita o lo cierre él mismo.
+    const awaitingDecision = program.status === 'FINISHED' && program.closeReason === 'COMPLETED';
+    if (program.status !== 'ACTIVE' && !awaitingDecision) throw new BadRequestException('Este programa ya está cerrado.');
+    if (awaitingDecision && input.action !== 'REPEAT') {
+      return { cerrado: await this.query.viewById(program.id), siguiente: null };
+    }
     const ended = this.dates.today() > program.plannedEndDate;
 
     if (input.action === 'REPEAT') {

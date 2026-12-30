@@ -1,4 +1,4 @@
-import { weekClosedMessage } from './program-week-close.service';
+import { isRecoveryDate, weekClosedMessage } from './program-week-close.service';
 
 /** Los avisos de cierre nombran el escalón y el escudo, y nunca culpan (P4). */
 describe('aviso de cierre de semana', () => {
@@ -24,5 +24,25 @@ describe('aviso de cierre de semana', () => {
   it('sin escudo dice dónde queda el multiplicador y que los puntos no se pierden', () => {
     const message = weekClosedMessage({ weekNumber: 6, fulfilled: false, multiplier: 1.4, shieldUsed: false, shieldEarned: false });
     expect(message.body).toBe('Semana 6 sin completar: el multiplicador queda en x1,4 «Encendido». Tus puntos no se pierden.');
+  });
+});
+
+/** Recuperación silenciosa: lo atrasado se cierra sin avisos ni bonos. */
+describe('semanas de recuperación', () => {
+  it('una semana que terminó hace más de N días es de recuperación', () => {
+    expect(isRecoveryDate('2026-12-06', '2026-12-30', 14)).toBe(true);
+  });
+
+  it('la semana recién vencida se cierra con normalidad', () => {
+    expect(isRecoveryDate('2026-12-27', '2026-12-30', 14)).toBe(false);
+  });
+
+  it('el límite exacto todavía no es recuperación', () => {
+    expect(isRecoveryDate('2026-12-16', '2026-12-30', 14)).toBe(false);
+    expect(isRecoveryDate('2026-12-15', '2026-12-30', 14)).toBe(true);
+  });
+
+  it('con 0 días la recuperación queda desactivada', () => {
+    expect(isRecoveryDate('2025-01-01', '2026-12-30', 0)).toBe(false);
   });
 });

@@ -670,6 +670,14 @@ services:
     <<: *worker-service
     command: ['node', 'dist/workers/orders-maintenance.worker.js']
 
+  # Cierre semanal de programas: always on. Sin él ningún programa termina solo (la semana
+  # nunca se cierra, el programa queda ACTIVE y la app muestra «Terminó» con 0 semanas).
+  # La primera pasada tras encenderlo cierra lo atrasado en silencio (sin avisos ni bonos):
+  # PROGRAM_WEEK_CLOSE_RECOVERY_DAYS (14 por defecto; 0 la desactiva).
+  worker-programs-week-close:
+    <<: *worker-service
+    command: ['node', 'dist/workers/program-week-close.worker.js']
+
   # Workers opcionales. Apagados por defecto: cada uno es un proceso Node completo (~200 MB
   # con el runtime de Nest dentro) y encenderlos a ciegas puede dejar
   # sin memoria al VPS y tumbar el despliegue de la API, que es lo que de verdad
