@@ -36,6 +36,9 @@ export class ProgramsLifecycleService {
     const awaitingDecision = program.status === 'FINISHED' && program.closeReason === 'COMPLETED';
     if (program.status !== 'ACTIVE' && !awaitingDecision) throw new BadRequestException('Este programa ya está cerrado.');
     if (awaitingDecision && input.action !== 'REPEAT') {
+      // Decidido: deja de ofrecerse «¿Qué sigue?» (sin migración: cambia el motivo de cierre).
+      const reason = input.action === 'STOP' ? 'USER_STOPPED' : 'REPLACED';
+      await this.sequelize.transaction((t) => this.programs.closeProgram(program, 'FINISHED', reason, t));
       return { cerrado: await this.query.viewById(program.id), siguiente: null };
     }
     const ended = this.dates.today() > program.plannedEndDate;

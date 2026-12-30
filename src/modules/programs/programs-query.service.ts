@@ -66,10 +66,13 @@ export class ProgramsQueryService {
   }
 
   async getActive(userId: string): Promise<{ fuerza: ProgramView | null; cardio: ProgramView | null }> {
-    const [strength, cardio] = await Promise.all([
+    const [active, cardio] = await Promise.all([
       this.programs.findActive(userId, 'STRENGTH'),
       this.programs.findActive(userId, 'CARDIO'),
     ]);
+    // Un programa que el cierre automático terminó sigue ahí hasta que el usuario decida
+    // «¿Qué sigue?»: sin esto desaparecería sin dejar elección (campo `estado: FINISHED`).
+    const strength = active ?? (await this.programs.findAwaitingDecision(userId));
     return {
       fuerza: strength ? await this.view(strength) : null,
       cardio: cardio ? await this.view(cardio) : null,

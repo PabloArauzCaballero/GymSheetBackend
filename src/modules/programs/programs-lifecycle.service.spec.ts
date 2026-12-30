@@ -34,11 +34,12 @@ describe('ProgramsLifecycleService.close', () => {
     expect(out.siguiente).toEqual({ id: 'p2' });
   });
 
-  it('elegir otra rutina o terminar desde un programa ya terminado no cambia nada', async () => {
+  it('elegir otra rutina desde un programa ya terminado solo registra la decisión', async () => {
     const { service, programs, activation } = build({ id: 'p1', status: 'FINISHED', closeReason: 'COMPLETED' });
     const out = await service.close(actor, 'p1', { action: 'CHOOSE_OTHER' });
     expect(out.siguiente).toBeNull();
-    expect(programs.closeProgram).not.toHaveBeenCalled();
+    // Solo cambia el motivo para que «¿Qué sigue?» deje de ofrecerse.
+    expect(programs.closeProgram).toHaveBeenCalledWith(expect.anything(), 'FINISHED', 'REPLACED', expect.anything());
     expect(activation.activateStrength).not.toHaveBeenCalled();
   });
 

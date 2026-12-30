@@ -20,6 +20,18 @@ export class ProgramsRepository {
     return this.programs.findOne({ where: { userId, lane, status: 'ACTIVE' }, transaction });
   }
 
+  /**
+   * Programa de pesas que terminó solo (cierre automático) y espera la decisión del
+   * usuario: el más reciente del carril, `FINISHED/COMPLETED` y cerrado hace poco.
+   * Si el usuario ya empezó otro después, ese manda y esto devuelve `null`.
+   */
+  async findAwaitingDecision(userId: string, now: Date = new Date(), withinDays = 30) {
+    const latest = await this.programs.findOne({ where: { userId, lane: 'STRENGTH' }, order: [['createdAt', 'DESC']] });
+    if (!latest || latest.status !== 'FINISHED' || latest.closeReason !== 'COMPLETED' || !latest.closedAt) return null;
+    const ageMs = now.getTime() - latest.closedAt.getTime();
+    return ageMs <= withinDays * 86_400_000 ? latest : null;
+  }
+
   findById(id: string, transaction?: Transaction) {
     return this.programs.findByPk(id, { transaction });
   }
