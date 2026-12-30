@@ -112,7 +112,7 @@ export class TrainingService {
     input: ListRoutinesInput,
   ): Promise<RoutinePageResponse> {
     const where = routineWhereForScope(input.scope, userId, input.goal);
-    const result = await this.repository.listRoutines(where, input.page, input.pageSize);
+    const result = await this.repository.listRoutines(userId, where, input.page, input.pageSize);
     return {
       items: result.rows.map((routine) =>
         mapRoutineToResponse(routine, { id: userId, canEdit: routine.createdByUserId === userId }),

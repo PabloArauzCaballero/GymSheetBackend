@@ -4,6 +4,11 @@ import { env } from '../../config/env';
 import { routineWhereForScope } from './training.repository';
 
 /** Legacy page-based `GET /routines` (installed apps): what each scope may list. */
+const withoutViewerFilter = (where: unknown): unknown => {
+  const { [Op.and]: _hidden, ...rest } = where as Record<symbol, unknown>;
+  return rest;
+};
+
 describe('routineWhereForScope', () => {
   const original = env.CATALOG_HIDDEN_NAME_PREFIX;
   afterEach(() => {
@@ -24,9 +29,11 @@ describe('routineWhereForScope', () => {
       status: RoutineStatus.ACTIVE,
       moderationState: 'VISIBLE',
     };
-    expect(routineWhereForScope('public', 'u1')).toEqual(expected);
-    expect(routineWhereForScope('templates', 'u1')).toEqual(expected);
-    expect(routineWhereForScope('public', 'u1', TrainingGoal.STRENGTH)).toEqual({ ...expected, goal: TrainingGoal.STRENGTH });
+    const { [Op.and]: hidden, ...rest } = routineWhereForScope('public', 'u1') as Record<symbol, unknown>;
+    expect(rest).toEqual(expected);
+    expect(hidden).toHaveLength(1);
+    expect(withoutViewerFilter(routineWhereForScope('templates', 'u1'))).toEqual(expected);
+    expect(withoutViewerFilter(routineWhereForScope('public', 'u1', TrainingGoal.STRENGTH))).toEqual({ ...expected, goal: TrainingGoal.STRENGTH });
   });
 
   it('hides automated-test routines by CATALOG_HIDDEN_NAME_PREFIX, escaping LIKE wildcards', () => {
@@ -34,5 +41,23 @@ describe('routineWhereForScope', () => {
     expect(routineWhereForScope('public', 'u1')).toMatchObject({ name: { [Op.notLike]: 'smoke\\_\\%%' } });
     expect(routineWhereForScope('templates', 'u1')).toMatchObject({ name: { [Op.notLike]: 'smoke\\_\\%%' } });
     expect(routineWhereForScope('mine', 'u1')).not.toHaveProperty('name');
+  });
+});
+
+describe('routineWhereForScope: reported and blocked routines', () => {
+  const literalSql = (where: unknown): string => {
+    const clauses = (where as Record<symbol, Array<{ val: string }>>)[Op.and];
+    return clauses.map((clause) => clause.val).join(' ');
+  };
+
+  it.each(['public', 'templates'] as const)('%s excludes what the viewer reported and blocked authors', (scope) => {
+    const sql = literalSql(routineWhereForScope(scope, 'u1'));
+    expect(sql).toContain('moderation.reports');
+    expect(sql).toContain('social.user_blocks');
+    expect(sql).toContain('"RoutineModel".id');
+  });
+
+  it('mine does not filter: they are the caller\'s own routines', () => {
+    expect((routineWhereForScope('mine', 'u1') as Record<symbol, unknown>)[Op.and]).toBeUndefined();
   });
 });

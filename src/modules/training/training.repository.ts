@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { Op, QueryTypes, Transaction, WhereOptions } from 'sequelize';
+import { literal, Op, QueryTypes, Transaction, WhereOptions } from 'sequelize';
 import {
   ExerciseMediaStatus,
   ExerciseStatus,
@@ -11,6 +11,7 @@ import {
   TrainingGoal,
 } from '../../common/enums/domain.enums';
 import { env } from '../../config/env';
+import { routineNotHiddenByViewerSql } from './routine-discovery';
 import { ExerciseMediaModel } from '../exercises/exercise-media.model';
 import { ExerciseModel } from '../exercises/exercise.model';
 import { UserModel } from '../users/user.model';
@@ -76,6 +77,8 @@ export function routineWhereForScope(
     moderationState: 'VISIBLE',
     ...(goal ? { goal } : {}),
     ...(prefix ? { name: { [Op.notLike]: `${prefix.replace(/[%_\\]/gu, (c) => `\\${c}`)}%` } } : {}),
+    // Nunca lo que denunció ni de quien bloqueó o lo bloqueó (`:viewerId` lo enlaza el listado).
+    [Op.and]: [literal(routineNotHiddenByViewerSql('"RoutineModel"'))],
   };
 }
 
@@ -214,12 +217,14 @@ export class TrainingRepository {
   }
 
   listRoutines(
+    viewerId: string,
     where: WhereOptions,
     page: number,
     pageSize: number,
   ): Promise<RoutinePage> {
     return this.routineModel.findAndCountAll({
       where,
+      replacements: { viewerId },
       distinct: true,
       limit: pageSize,
       offset: (page - 1) * pageSize,
