@@ -25,10 +25,10 @@ const clientIdListSchema = z.string().transform((rawValue) =>
 export const identityEnvironmentShape = {
   AUTH_GOOGLE_ENABLED: booleanFlag.default(false),
   /** OAuth client ids accepted as `aud` (web, iOS and Android clients). */
-  GOOGLE_CLIENT_IDS: clientIdListSchema.default(""),
+  GOOGLE_CLIENT_IDS: clientIdListSchema.prefault(""),
   AUTH_APPLE_ENABLED: booleanFlag.default(false),
   /** Bundle id / Services id accepted as `aud`. */
-  APPLE_CLIENT_IDS: clientIdListSchema.default(""),
+  APPLE_CLIENT_IDS: clientIdListSchema.prefault(""),
 };
 
 type IdentityEnvironment = {

@@ -54,7 +54,7 @@ export const antibotEnvironmentShape = {
   SIGNUP_LIMIT_PER_INSTALLATION_DAY: z.coerce.number().int().min(1).max(100000).default(3),
   SIGNUP_LIMIT_PER_EMAIL_DOMAIN_HOUR: z.coerce.number().int().min(1).max(100000).default(30),
   /** Large mailbox providers exempt from the per-domain velocity limit. */
-  SIGNUP_EMAIL_DOMAIN_ALLOWLIST: domainListSchema.default(
+  SIGNUP_EMAIL_DOMAIN_ALLOWLIST: domainListSchema.prefault(
     "gmail.com,googlemail.com,outlook.com,hotmail.com,live.com,yahoo.com,icloud.com,me.com,proton.me,protonmail.com",
   ),
   /** k-anonymity lookup against Have I Been Pwned; only raises risk. */

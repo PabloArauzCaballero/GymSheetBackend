@@ -60,7 +60,7 @@ export const businessProfilePatchSchema = z
     address: z.string().trim().max(500).nullable(),
     isOnlineOnly: z.boolean(),
     contactInfo: z.record(contactKey, z.string().trim().min(1).max(200)),
-    businessHours: z.record(weekday, z.object({ open: hhmm, close: hhmm })),
+    businessHours: z.partialRecord(weekday, z.object({ open: hhmm, close: hhmm })),
   })
   .partial()
   .strict()

@@ -41,7 +41,7 @@ describe('auth.schemas: registerSchema exige sexo, mayoría de edad y versión d
   const fieldErrors = (input: Record<string, unknown>) => {
     const result = registerSchema.safeParse(input);
     expect(result.success).toBe(false);
-    return result.success ? {} : result.error.flatten().fieldErrors;
+    return result.success ? {} : (result.error.flatten().fieldErrors as Record<string, string[] | undefined>);
   };
 
   beforeEach(() => jest.useFakeTimers({ now: new Date('2026-11-16T12:00:00.000Z') }));

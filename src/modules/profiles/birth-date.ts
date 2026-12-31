@@ -35,7 +35,7 @@ export const MAX_AGE_MESSAGE = `La edad no puede superar los ${MAX_PROFILE_AGE} 
 
 /** `YYYY-MM-DD` birth date of someone aged 18 to 100 today (shared by signup and profile). */
 export const adultBirthDateSchema = z
-  .string({ required_error: "Indica tu fecha de nacimiento." })
+  .string({ error: "Indica tu fecha de nacimiento." })
   .refine(isCalendarDate, "fechaNacimiento debe ser una fecha válida YYYY-MM-DD.")
   .refine((value) => ageFromBirthDate(value) >= MIN_PROFILE_AGE, MIN_AGE_MESSAGE)
   .refine((value) => ageFromBirthDate(value) <= MAX_PROFILE_AGE, MAX_AGE_MESSAGE);

@@ -31,7 +31,7 @@ export const createOrderSchema = z
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 
 /** «También confirmo que es socio» is checked by default: the business unchecks it to confirm only the payment. */
-export const confirmOrderSchema = z.object({ alsoConfirmAffiliation: z.boolean().default(true) }).strict().default({});
+export const confirmOrderSchema = z.object({ alsoConfirmAffiliation: z.boolean().default(true) }).strict().prefault({});
 export type ConfirmOrderInput = z.infer<typeof confirmOrderSchema>;
 
 /** Optional text sent with the receipt (multipart field), e.g. the bank's operation number. */
