@@ -205,6 +205,51 @@ describe('Programs (e2e)', () => {
     });
   });
 
+  /** «¿Qué sigue?» tras el cierre automático (Q02): el programa terminado sigue esperando la decisión. */
+  describe('cierre automático y decisión', () => {
+    /** Activa un programa para `token` y lo deja como lo deja el worker: FINISHED/COMPLETED, cerrado ahora. */
+    async function finishedByWorker(token: string, label: string) {
+      const api = e2e.as(token);
+      const active = await api.get('/programs/active').expect(200);
+      if (active.body.data.fuerza) await api.post(`/programs/${active.body.data.fuerza.id}/stop`).expect(201);
+      const r = await api.post('/routines').send(routineBody(`${label} ${Date.now()}`, [g1])).expect(201);
+      const res = await api.post('/programs/strength/activate').send({ routineId: r.body.data.id, modo: 'NONE', replace: true }).expect(201);
+      const id = res.body.data.id as string;
+      await e2e.sql(
+        `UPDATE training.training_programs SET estado = 'FINISHED', motivo_cierre = 'COMPLETED', cerrado_en = now() WHERE id = :id`,
+        { id },
+      );
+      return id;
+    }
+
+    it('GET /programs/active no lo da como activo y lo ofrece en pendienteDecision', async () => {
+      const id = await finishedByWorker(ana.token, 'Pend');
+      const res = await e2e.as(ana.token).get('/programs/active').expect(200);
+      expect(res.body.data.fuerza).toBeFalsy();
+      expect(res.body.data.pendienteDecision).toMatchObject({ id });
+      await e2e.as(ana.token).post(`/programs/${id}/close`).send({ accion: 'CHOOSE_OTHER' }).expect(201);
+      const after = await e2e.as(ana.token).get('/programs/active').expect(200);
+      expect(after.body.data.pendienteDecision).toBeFalsy();
+    });
+
+    it('REPEAT crea un programa ACTIVE, deja REPEATED y un segundo REPEAT da 400', async () => {
+      const id = await finishedByWorker(leo.token, 'Rep');
+      const res = await e2e.as(leo.token).post(`/programs/${id}/close`).send({ accion: 'REPEAT' }).expect(201);
+      expect(res.body.data.siguiente).toMatchObject({ estado: 'ACTIVE' });
+      const old = await e2e.as(leo.token).get(`/programs/${id}/progress`).expect(200);
+      expect(old.body.data.programa).toMatchObject({ estado: 'FINISHED', motivoCierre: 'REPEATED' });
+      await e2e.as(leo.token).post(`/programs/${id}/close`).send({ accion: 'REPEAT' }).expect(400);
+      await e2e.as(leo.token).post(`/programs/${res.body.data.siguiente.id}/stop`).expect(201);
+    });
+
+    it('STOP lo deja STOPPED/USER_STOPPED', async () => {
+      const id = await finishedByWorker(ana.token, 'Stop');
+      await e2e.as(ana.token).post(`/programs/${id}/close`).send({ accion: 'STOP' }).expect(201);
+      const prog = await e2e.as(ana.token).get(`/programs/${id}/progress`).expect(200);
+      expect(prog.body.data.programa).toMatchObject({ estado: 'STOPPED', motivoCierre: 'USER_STOPPED' });
+    });
+  });
+
   describe('rutina ajena', () => {
     it('activar la rutina pública de otra persona responde 403 ROUTINE_NOT_OWNED y no crea copias (C1)', async () => {
       const page = 1 + Math.floor(Math.random() * 600);

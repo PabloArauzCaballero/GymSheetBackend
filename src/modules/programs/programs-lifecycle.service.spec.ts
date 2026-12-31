@@ -37,6 +37,8 @@ describe('ProgramsLifecycleService.close', () => {
     expect(activation.activateStrength).toHaveBeenCalled();
     expect(programs.claimAwaitingDecision).toHaveBeenCalledWith('p1', 'FINISHED', 'REPEATED');
     expect(out.siguiente).toEqual({ id: 'p2' });
+    // El claim ya lo cerró como REPEATED: no se vuelve a cerrar.
+    expect(programs.closeProgram).not.toHaveBeenCalled();
   });
 
   it('elegir otra rutina desde un programa ya terminado solo registra la decisión', async () => {
@@ -71,6 +73,12 @@ describe('ProgramsLifecycleService.close', () => {
     const { service, programs } = build({ id: 'p1', status: 'ACTIVE', plannedEndDate: '2026-12-01' });
     await service.close(actor, 'p1', { action: 'CHOOSE_OTHER' });
     expect(programs.closeProgram).toHaveBeenCalledWith(expect.anything(), 'FINISHED', 'REPLACED', expect.anything());
+  });
+
+  it('un programa pendiente de hace más de 30 días todavía puede decidirse a mano', async () => {
+    const { service, programs } = build({ id: 'p1', status: 'FINISHED', closeReason: 'COMPLETED', closedAt: new Date('2026-01-01') });
+    await service.close(actor, 'p1', { action: 'CHOOSE_OTHER' });
+    expect(programs.claimAwaitingDecision).toHaveBeenCalledWith('p1', 'FINISHED', 'REPLACED');
   });
 
   it('un programa ya repetido o detenido sigue rechazando el cierre', async () => {

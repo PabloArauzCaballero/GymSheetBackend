@@ -33,7 +33,9 @@ export class ProgramsLifecycleService {
   async close(actor: Actor, programId: string, input: CloseProgramInput) {
     const program = await this.query.owned(actor.id, programId);
     // El cierre automático deja el programa en FINISHED/COMPLETED sin que el usuario haya
-    // decidido: «¿Qué sigue?» sigue disponible hasta que repita o lo cierre él mismo.
+    // decidido: «¿Qué sigue?» sigue disponible hasta que repita o lo cierre él mismo. La ventana
+    // de 30 días solo gobierna lo que `GET /programs/active` ofrece por iniciativa propia;
+    // quien abre el programa a mano puede decidir siempre (repetir nunca hace daño).
     const awaitingDecision = program.status === 'FINISHED' && program.closeReason === 'COMPLETED';
     if (program.status !== 'ACTIVE' && !awaitingDecision) throw new BadRequestException('Este programa ya está cerrado.');
     if (awaitingDecision) return this.decideAwaiting(actor, program, input);
@@ -66,7 +68,9 @@ export class ProgramsLifecycleService {
     }
     if (input.action !== 'REPEAT') return { cerrado: await this.query.viewById(program.id), siguiente: null };
     try {
-      const next = await this.repeat(actor, program);
+      // Solo se activa el programa nuevo: `claimAwaitingDecision` ya cerró el viejo como REPEATED.
+      // Así, si algo falla aquí, no hay un ACTIVE nuevo al que quitarle el suelo al liberar el viejo.
+      const next = await this.activateRepeat(actor, program);
       return { cerrado: await this.query.viewById(program.id), siguiente: next };
     } catch (error) {
       await this.programs.releaseAwaitingDecision(program.id, program.closedAt ?? null);
@@ -74,8 +78,15 @@ export class ProgramsLifecycleService {
     }
   }
 
-  /** Repite con el peso sugerido actual como nueva base (D6). */
-  private async repeat(actor: Actor, program: NonNullable<Awaited<ReturnType<ProgramsRepository['findById']>>>) {
+  /** Repite con el peso sugerido actual como nueva base (D6) y cierra el programa viejo. */
+  private async repeat(actor: Actor, program: ProgramRow) {
+    const view = await this.activateRepeat(actor, program);
+    await this.sequelize.transaction((t) => this.programs.closeProgram(program, 'FINISHED', 'REPEATED', t));
+    return view;
+  }
+
+  /** Activa el programa que repite al anterior, sin tocar el estado del anterior. */
+  private async activateRepeat(actor: Actor, program: ProgramRow) {
     if (!program.routineId) throw new BadRequestException('No hay rutina que repetir.');
     const lifts = await this.programs.listLifts(program.id);
     const mode = program.mode as ActivateStrengthInput['mode'];
@@ -105,9 +116,7 @@ export class ProgramsLifecycleService {
     };
     // La meta sigue vigente: si ya no tiene fecha, la repetición arranca sin exigirla.
     const adjusted = mode === 'STRENGTH_GOALS' ? await this.withGoalDates(input, lifts, program.plannedEndDate) : input;
-    const view = await this.activation.activateStrength(actor, adjusted);
-    await this.sequelize.transaction((t) => this.programs.closeProgram(program, 'FINISHED', 'REPEATED', t));
-    return view;
+    return this.activation.activateStrength(actor, adjusted);
   }
 
   private async withGoalDates(
