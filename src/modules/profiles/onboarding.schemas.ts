@@ -56,6 +56,7 @@ export const onboardingPreferencesSchema = z.object({
   limitations: z.array(z.enum(ONBOARDING_LIMITATION_CODES)).max(10).nullable().optional(),
   focusMuscles: z.array(z.enum(ONBOARDING_FOCUS_MUSCLES)).max(3).nullable().optional(),
   sport: z.string().trim().min(1).max(60).nullable().optional(),
+  // 0 = lunes ... 6 = domingo. El motor usa Weekday 1-7 (lunes = 1): quien lo consuma suma 1.
   daysAvailable: z.array(z.number().int().min(0).max(6)).max(7).nullable().optional(),
 });
 

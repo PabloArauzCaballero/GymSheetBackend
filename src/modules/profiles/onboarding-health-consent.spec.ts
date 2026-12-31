@@ -91,3 +91,22 @@ describe("onboarding health consent", () => {
     expect(state.consentHealth).toBe(false);
   });
 });
+
+describe("onboarding limitations (F3)", () => {
+  it("exige consentimiento de salud para guardar limitations", async () => {
+    const { service } = setup();
+    await expect(
+      service.savePreferences("u1", { ...preferences, limitations: ["RODILLA"], consentHealth: false } as never, "WEB"),
+    ).rejects.toMatchObject({ response: expect.objectContaining({ code: "CONSENT_REQUIRED" }) });
+  });
+
+  it("anula limitations al retirar el consentimiento y las guarda con consentimiento", async () => {
+    const withConsent = setup();
+    await withConsent.service.savePreferences(
+      "u1", { ...preferences, limitations: ["RODILLA"], consentHealth: true } as never, "WEB");
+    expect(withConsent.state.limitations).toEqual(["RODILLA"]);
+    const without = setup({ limitations: ["RODILLA"] });
+    await without.service.savePreferences("u1", { ...preferences, consentHealth: false }, "WEB");
+    expect(without.state.limitations).toBeNull();
+  });
+});

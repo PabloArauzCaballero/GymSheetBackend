@@ -1,6 +1,6 @@
 import { Logger } from "@nestjs/common";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { QueryTypes, Transaction } from "sequelize";
 import { Sequelize } from "sequelize-typescript";
 import { poolFileSchema } from "../../modules/exercises/engine-pool";
@@ -8,6 +8,18 @@ import { poolFileSchema } from "../../modules/exercises/engine-pool";
 const logger = new Logger("ExerciseTrainingTraitsSeeder");
 
 export const ENGINE_POOL_PATH = "src/database/seeders/boot/engine-pool.json";
+
+/**
+ * Ruta del pool presente en disco. En la imagen de producción solo existe
+ * `dist/` (nest-cli copia el JSON como asset junto al seeder compilado), así
+ * que se busca primero junto al módulo y luego en la ruta del repositorio.
+ */
+export function resolveEnginePoolFile(
+  exists: (path: string) => boolean = existsSync,
+  candidates: string[] = [join(__dirname, "boot", "engine-pool.json"), resolve(ENGINE_POOL_PATH)],
+): string | null {
+  return candidates.find((c) => exists(c)) ?? null;
+}
 
 export type TraitsSeedResult = { total: number; matched: number; unmatched: string[] };
 
@@ -21,9 +33,15 @@ export type TraitsSeedResult = { total: number; matched: number; unmatched: stri
 export async function seedExerciseTrainingTraits(
   sequelize: Sequelize,
   transaction: Transaction,
-  path: string = ENGINE_POOL_PATH,
+  path?: string,
 ): Promise<TraitsSeedResult> {
-  const pool = poolFileSchema.parse(JSON.parse(readFileSync(resolve(path), "utf8")));
+  const file = path ? (existsSync(resolve(path)) ? resolve(path) : null) : resolveEnginePoolFile();
+  if (!file) {
+    // Sin pool no se inventa nada ni se rompe el arranque del API.
+    logger.warn({ event: "exercise_traits.pool_missing", expected: ENGINE_POOL_PATH });
+    return { total: 0, matched: 0, unmatched: [] };
+  }
+  const pool = poolFileSchema.parse(JSON.parse(readFileSync(file, "utf8")));
   const unmatched: string[] = [];
   let matched = 0;
   for (const item of pool.exercises) {
