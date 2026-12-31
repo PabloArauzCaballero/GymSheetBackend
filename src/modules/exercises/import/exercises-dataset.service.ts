@@ -158,7 +158,25 @@ export class ExercisesDatasetService {
       return baseResult;
     }
 
-    if (env.EXERCISES_OPEN_MEDIA_ENABLED) {
+    /**
+     * Las láminas de free-exercise-db tienen licencia sin verificar (E03): no
+     * se cargan nuevas salvo confirmación explícita de la licencia. Las que ya
+     * están cargadas quedan marcadas `licenseVerified=false` hasta reemplazarlas.
+     */
+    if (
+      env.EXERCISES_OPEN_MEDIA_ENABLED &&
+      !env.EXERCISES_DATASET_MEDIA_LICENSE_CONFIRMED
+    ) {
+      this.logger.warn({
+        event: "exercises_dataset.open_media_blocked",
+        detail:
+          "free-exercise-db media license is unverified; skipping. Set EXERCISES_DATASET_MEDIA_LICENSE_CONFIRMED=true only after verifying it.",
+      });
+    }
+    if (
+      env.EXERCISES_OPEN_MEDIA_ENABLED &&
+      env.EXERCISES_DATASET_MEDIA_LICENSE_CONFIRMED
+    ) {
       try {
         const records = await this.client.fetchOpenMediaCatalog?.();
         if (records?.length) {

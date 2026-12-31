@@ -1,6 +1,7 @@
 {
   "fuente": "yuhonas/free-exercise-db",
-  "licencia": "Unlicense (public domain)",
+  "licencia": "Sin verificar (free-exercise-db)",
+  "licenciaVerificada": false,
   "licenciaUrl": "https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE.md",
   "autor": "free-exercise-db contributors",
   "laminas": [

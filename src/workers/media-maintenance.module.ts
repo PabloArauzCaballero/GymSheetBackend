@@ -11,6 +11,7 @@ import {
 import { ExerciseMediaModel } from "../modules/exercises/exercise-media.model";
 import { ExerciseModel } from "../modules/exercises/exercise.model";
 import { HdImagesService } from "../modules/media/hd-images.service";
+import { ExerciseStillsService } from "../modules/media/exercise-stills.service";
 import { OpenStillsService } from "../modules/media/open-stills.service";
 import { MediaFileModel } from "../modules/membership/media-file.model";
 import { DatabaseModule } from "../database/database.module";
@@ -29,6 +30,7 @@ import { DatabaseModule } from "../database/database.module";
     MediaMirrorService,
     HdImagesService,
     OpenStillsService,
+    ExerciseStillsService,
     {
       provide: MEDIA_STORAGE_PROVIDER,
       useFactory: () =>

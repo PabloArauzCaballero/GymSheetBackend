@@ -158,6 +158,7 @@ import { retireTenantAdminChatsMigration } from "./202611201303-retire-tenant-ad
 import { profileGoalSportPerformanceMigration } from "./202611210001-profile-goal-sport-performance";
 import { validateProfileGoalCheckMigration } from "./202611210002-validate-profile-goal-check";
 import { moderationReportsReporterIndexMigration } from "./202611210003-moderation-reports-reporter-index";
+import { relabelFreeExerciseDbLicenseMigration } from "./202612300301-relabel-free-exercise-db-license";
 
 /** Ordered migration registry. IDs must remain immutable after deployment. */
 export const databaseMigrations: DatabaseMigration[] = [
@@ -322,4 +323,5 @@ export const databaseMigrations: DatabaseMigration[] = [
   profileGoalSportPerformanceMigration,
   validateProfileGoalCheckMigration,
   moderationReportsReporterIndexMigration,
+  relabelFreeExerciseDbLicenseMigration,
 ];

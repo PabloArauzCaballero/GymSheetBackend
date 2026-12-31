@@ -447,7 +447,7 @@ export const environmentSchema = z
     EXERCISES_DATASET_IMPORT_MEDIA: environmentBooleanSchema.default(false),
     EXERCISES_DATASET_MEDIA_LICENSE_CONFIRMED:
       environmentBooleanSchema.default(false),
-    EXERCISES_OPEN_MEDIA_ENABLED: environmentBooleanSchema.default(true),
+    EXERCISES_OPEN_MEDIA_ENABLED: environmentBooleanSchema.default(false),
     EXERCISES_OPEN_MEDIA_JSON_URL: z
       .string()
       .url()

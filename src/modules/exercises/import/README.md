@@ -86,14 +86,17 @@ EXERCISES_DATASET_MEDIA_LICENSE_CONFIRMED=false
 The worker synchronizes structured records daily without importing media unless a
 deployer explicitly confirms the applicable media license.
 
-For commercial-safe thumbnails, the same daily reconciliation optionally reads
-`yuhonas/free-exercise-db`, published under the Unlicense. Only unambiguous exact
-matches after name normalization are linked; unmatched exercises keep the
-accessible UI fallback rather than receiving an incorrect image. The media
-identity is stable and repeated runs do not create or update unchanged rows.
+**Image license is UNVERIFIED (E03, 2026-12-30).** The daily reconciliation can still
+read `yuhonas/free-exercise-db`, but that repository's README asks not to assume
+the photos are public domain (issue #13). The optional enrichment is therefore
+OFF by default and, even when enabled, skipped unless
+`EXERCISES_DATASET_MEDIA_LICENSE_CONFIRMED=true`. Rows already loaded carry
+`license = 'Sin verificar (free-exercise-db)'` and `metadata.licenseVerified = false`
+(migration `202612300301`). New stills with a verified license are loaded with
+`yarn db:media:exercise-stills` (see below).
 
 ```txt
-EXERCISES_OPEN_MEDIA_ENABLED=true
+EXERCISES_OPEN_MEDIA_ENABLED=false
 EXERCISES_OPEN_MEDIA_JSON_URL=https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json
 EXERCISES_OPEN_MEDIA_BASE_URL=https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/
 ```
@@ -142,9 +145,42 @@ yarn db:media:laminas-abiertas --dir=entrega-abiertas            # simulación
 yarn db:media:laminas-abiertas --dir=entrega-abiertas --apply    # carga real, idempotente
 ```
 
-La lámina entra ya reescalada a 1.700 px, con fuente, licencia (Unlicense) y
+**Bloqueado (E03):** `db:media:laminas-abiertas` rechaza el manifiesto mientras
+`licenciaVerificada` no sea `true`, y free-exercise-db no lo es. La lámina entra
+ya reescalada a 1.700 px, con fuente, licencia y
 nivel en `metadata.emparejado`, y no desplaza al medio principal del ejercicio.
 Fuentes descartadas (2026-10-12): wger (subidas de usuarios sin autoría
 verificable; varias son renders comerciales o generadas por IA) y Wikimedia
 Commons (CC BY-SA exige atribución visible; lo que hay son fotos de actos con
 personas identificables, no demostraciones).
+
+
+## Láminas con licencia verificada: `db:media:exercise-stills` (E02)
+
+Comando idempotente y seguro por defecto (sin `--apply` solo informa):
+
+```txt
+yarn db:media:exercise-stills --dir=entrega            # simulación
+yarn db:media:exercise-stills --dir=entrega --apply    # carga real
+```
+
+`entrega/manifiesto.json` debe traer `license`, `attribution`, `licenseUrl`,
+`licenseVerified: true` y `reviewNote` (cómo y cuándo se verificó); si falta
+alguno o la licencia dice «sin verificar» el esquema (`exercise-stills.ts`) lo
+rechaza antes de tocar nada. Cada lámina se valida por SHA-256, JPEG legible,
+ancho >= 1.700 px y nombre exacto del ejercicio; no desplaza al medio principal.
+Si la licencia exige atribución (CC BY...), `metadata.attributionRequired = true`
+y las apps muestran el crédito en la ficha.
+
+### Evaluación de `RobinJue/free-exercise-animations` (2026-12-30)
+
+Repositorio de Robin Jüngerich, creado el 2026-12-24, v0.3 «preview», 102 de
+1.324 ejercicios, GIF rojo + still por ejercicio. Licencia: CC BY 4.0 con
+crédito obligatorio para uso comercial («© 2026 Robin Jüngerich · Exercise
+Animations · CC BY 4.0»), WebP recoloreables aparte y de pago. **No se usa
+todavía** porque no se pudo verificar la autoría: el repositorio tiene un día de
+vida y una estrella, y sus «1.324 ejercicios» coinciden con la numeración de
+nuestro catálogo, sin declarar de qué fuente salen las figuras. Para activarlo:
+(1) pedir por escrito al autor confirmación de autoría y de que el material no
+deriva de terceros, (2) guardarla en `reviewNote`, (3) preparar la entrega con
+`licenseVerified: true`. Hasta entonces el comando queda listo y sin cargar nada.
