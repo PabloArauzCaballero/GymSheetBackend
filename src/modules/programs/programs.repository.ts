@@ -20,6 +20,41 @@ export class ProgramsRepository {
     return this.programs.findOne({ where: { userId, lane, status: 'ACTIVE' }, transaction });
   }
 
+  /**
+   * Programa de pesas que terminó solo (cierre automático) y espera la decisión del
+   * usuario: el más reciente del carril, `FINISHED/COMPLETED` y cerrado hace poco.
+   * Si el usuario ya empezó otro después, ese manda y esto devuelve `null`.
+   * Ventana de 14 días: el código previo al worker grababa FINISHED/COMPLETED también al
+   * elegir otra rutina; sin forma fiable de distinguirlos, la ventana corta limita el riesgo.
+   */
+  async findAwaitingDecision(userId: string, now: Date = new Date(), withinDays = 14) {
+    const latest = await this.programs.findOne({ where: { userId, lane: 'STRENGTH' }, order: [['createdAt', 'DESC']] });
+    if (!latest || latest.status !== 'FINISHED' || latest.closeReason !== 'COMPLETED' || !latest.closedAt) return null;
+    const ageMs = now.getTime() - latest.closedAt.getTime();
+    return ageMs <= withinDays * 86_400_000 ? latest : null;
+  }
+
+  /**
+   * Toma la decisión de «¿Qué sigue?» de forma atómica: solo una petición pasa de
+   * `FINISHED/COMPLETED` a su estado final; la otra recibe `false`.
+   */
+  async claimAwaitingDecision(
+    id: string,
+    status: 'FINISHED' | 'STOPPED',
+    reason: NonNullable<TrainingProgramModel['closeReason']>,
+  ): Promise<boolean> {
+    const [count] = await this.programs.update(
+      { status, closeReason: reason, closedAt: new Date() },
+      { where: { id, status: 'FINISHED', closeReason: 'COMPLETED' } },
+    );
+    return count === 1;
+  }
+
+  /** Deshace `claimAwaitingDecision` si la acción elegida falló (p. ej. repetir sin rutina). */
+  async releaseAwaitingDecision(id: string, closedAt: Date | null): Promise<void> {
+    await this.programs.update({ status: 'FINISHED', closeReason: 'COMPLETED', closedAt }, { where: { id } });
+  }
+
   findById(id: string, transaction?: Transaction) {
     return this.programs.findByPk(id, { transaction });
   }

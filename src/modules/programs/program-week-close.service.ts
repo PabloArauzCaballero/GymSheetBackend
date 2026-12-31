@@ -26,12 +26,23 @@ import { ProgramWeekModel, TrainingProgramModel } from './program.models';
 import { ProgramsRepository } from './programs.repository';
 import { RewardLedgerRepository } from './reward-ledger.repository';
 
+/**
+ * Una semana es de recuperación si terminó hace más de `recoveryDays` días: el
+ * cierre llegó tarde por culpa del sistema, no del usuario, así que se registra
+ * sin avisos, bonos ni cambios de multiplicador. `0` desactiva la recuperación.
+ */
+export function isRecoveryDate(endDate: string, today: string, recoveryDays: number): boolean {
+  return recoveryDays > 0 && endDate < addDays(today, -recoveryDays);
+}
+
 export type WeekCloseResult = {
   programId: string;
   weekNumber: number;
   fulfilled: boolean | null;
   multiplier: number;
   bonus: number;
+  /** Cierre de recuperación: sin avisos, bonos ni cambio de multiplicador. */
+  silent?: boolean;
   /** El escudo cubrió esta semana fallida. */
   shieldUsed: boolean;
   /** Esta semana cumplida completó cuatro seguidas y dio un escudo. */
@@ -115,14 +126,14 @@ export class ProgramWeekCloseService {
     const results: WeekCloseResult[] = [];
     const open = await this.programs.listOpenWeeksEndingBefore(programId, thisMonday);
     for (const week of open) {
-      const result = await this.sequelize.transaction((t) => this.closeWeek(programId, week.weekNumber, t));
+      const result = await this.sequelize.transaction((t) => this.closeWeek(programId, week.weekNumber, t, today));
       if (result) results.push(result);
     }
     await this.finishIfOver(programId, today);
     return results;
   }
 
-  private async closeWeek(programId: string, weekNumber: number, transaction: Transaction): Promise<WeekCloseResult | null> {
+  private async closeWeek(programId: string, weekNumber: number, transaction: Transaction, today: string): Promise<WeekCloseResult | null> {
     const program = await TrainingProgramModel.findByPk(programId, { transaction, lock: transaction.LOCK.UPDATE });
     const week = await ProgramWeekModel.findOne({ where: { programId, weekNumber }, transaction, lock: transaction.LOCK.UPDATE });
     if (!program || !week || week.fulfilled !== null || week.closedAt) return null;
@@ -145,6 +156,15 @@ export class ProgramWeekCloseService {
               sessionsDone: week.sessionsDone,
               workRatio: await this.workRatio(programId, week.weekStart, weekEnd, transaction),
             });
+
+    if (isRecoveryDate(weekEnd, today, env.PROGRAM_WEEK_CLOSE_RECOVERY_DAYS)) {
+      // Recuperación silenciosa: una semana cumplida queda registrada; una floja no
+      // cuenta (null) porque el atraso fue nuestro. Sin libro, sin aviso, sin escudo.
+      const recorded = fulfilled ? true : null;
+      await week.update({ fulfilled: recorded, multiplier: Number(program.multiplier).toFixed(2), shieldUsed: false, closedAt: new Date() }, { transaction });
+      this.logger.log({ event: 'program_week_close.recovered', programId, weekNumber, fulfilled: recorded });
+      return { programId, weekNumber, fulfilled: recorded, multiplier: Number(program.multiplier), bonus: 0, silent: true, shieldUsed: false, shieldEarned: false };
+    }
 
     let multiplier = Number(program.multiplier);
     let bonus = 0;
@@ -245,7 +265,8 @@ export class ProgramWeekCloseService {
     if (weeks.some((w) => w.closedAt === null)) return;
     const counted = weeks.filter((w) => w.fulfilled !== null);
     const fulfilledCount = counted.filter((w) => w.fulfilled).length;
-    const completed = program.mode !== 'NONE' && isProgramCompleted(fulfilledCount, counted.length);
+    const silent = isRecoveryDate(program.plannedEndDate, today, env.PROGRAM_WEEK_CLOSE_RECOVERY_DAYS);
+    const completed = !silent && program.mode !== 'NONE' && isProgramCompleted(fulfilledCount, counted.length);
 
     await this.sequelize.transaction(async (transaction) => {
       await this.programs.closeProgram(program, 'FINISHED', 'COMPLETED', transaction);
@@ -259,6 +280,10 @@ export class ProgramWeekCloseService {
         );
       }
     });
+    if (silent) {
+      this.logger.log({ event: 'program_week_close.finished_silently', programId });
+      return;
+    }
     await this.notifier
       .notify({
         to: program.userId,

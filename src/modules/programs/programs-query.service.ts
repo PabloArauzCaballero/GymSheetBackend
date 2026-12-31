@@ -65,13 +65,19 @@ export class ProgramsQueryService {
     };
   }
 
-  async getActive(userId: string): Promise<{ fuerza: ProgramView | null; cardio: ProgramView | null }> {
-    const [strength, cardio] = await Promise.all([
+  async getActive(
+    userId: string,
+  ): Promise<{ fuerza: ProgramView | null; cardio: ProgramView | null; pendienteDecision: ProgramView | null }> {
+    const [active, cardio] = await Promise.all([
       this.programs.findActive(userId, 'STRENGTH'),
       this.programs.findActive(userId, 'CARDIO'),
     ]);
+    // Un programa que el cierre automático terminó espera «¿Qué sigue?» en un campo aparte:
+    // `fuerza` solo trae programas ACTIVE, que es lo que las apps ya instaladas suponen.
+    const pending = active ? null : await this.programs.findAwaitingDecision(userId);
     return {
-      fuerza: strength ? await this.view(strength) : null,
+      fuerza: active ? await this.view(active) : null,
+      pendienteDecision: pending ? await this.view(pending) : null,
       cardio: cardio ? await this.view(cardio) : null,
     };
   }
