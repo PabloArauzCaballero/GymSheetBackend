@@ -260,14 +260,21 @@ export class ExerciseVideosService {
     return this.createRow(exerciseId, input, credit, proposedBy);
   }
 
-  async findGlobalExerciseByName(name: string): Promise<ExerciseModel | null> {
-    return this.exercises.findOne({
+  /**
+   * Resuelve un ejercicio global por id, nombre o nombre en español. Si la
+   * coincidencia no es única devuelve `AMBIGUOUS_EXERCISE` en vez de elegir uno.
+   */
+  async findGlobalExerciseByName(name: string): Promise<ExerciseModel | typeof AMBIGUOUS_EXERCISE | null> {
+    const matches = await this.exercises.findAll({
       where: {
         type: ExerciseType.GLOBAL,
         status: ExerciseStatus.ACTIVE,
         [Op.or]: [{ id: UUID_RE.test(name) ? name : null }, { name }, { nameEs: name }],
       },
+      limit: 2,
     });
+    if (matches.length > 1) return AMBIGUOUS_EXERCISE;
+    return matches[0] ?? null;
   }
 
   /** Verifica sin escribir (simulación de la siembra). */
@@ -333,4 +340,5 @@ export class ExerciseVideosService {
   }
 }
 
+export const AMBIGUOUS_EXERCISE = "AMBIGUOUS_EXERCISE" as const;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

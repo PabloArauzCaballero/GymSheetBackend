@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { ConflictException, HttpException } from "@nestjs/common";
 import { VideoSeedManifest } from "./exercise-videos.schemas";
-import { ExerciseVideosService } from "./exercise-videos.service";
+import { AMBIGUOUS_EXERCISE, ExerciseVideosService } from "./exercise-videos.service";
 
 export type VideoSeedReport = {
   total: number;
@@ -9,6 +9,7 @@ export type VideoSeedReport = {
   wouldCreate: number;
   duplicates: number;
   exerciseNotFound: string[];
+  ambiguous: string[];
   rejectedByYoutube: string[];
   errors: string[];
 };
@@ -29,6 +30,7 @@ export class ExerciseVideosSeedService {
       wouldCreate: 0,
       duplicates: 0,
       exerciseNotFound: [],
+      ambiguous: [],
       rejectedByYoutube: [],
       errors: [],
     };
@@ -36,6 +38,10 @@ export class ExerciseVideosSeedService {
       const exercise = await this.videos.findGlobalExerciseByName(proposal.exercise);
       if (!exercise) {
         report.exerciseNotFound.push(proposal.exercise);
+        continue;
+      }
+      if (exercise === AMBIGUOUS_EXERCISE) {
+        report.ambiguous.push(proposal.exercise);
         continue;
       }
       try {

@@ -1,6 +1,6 @@
 import { ConflictException, UnprocessableEntityException } from "@nestjs/common";
 import { ExerciseVideosSeedService } from "./exercise-videos-seed.service";
-import { ExerciseVideosService } from "./exercise-videos.service";
+import { AMBIGUOUS_EXERCISE, ExerciseVideosService } from "./exercise-videos.service";
 import { VideoSeedManifest } from "./exercise-videos.schemas";
 
 const manifest = (names: string[]): VideoSeedManifest => ({
@@ -43,5 +43,16 @@ describe("ExerciseVideosSeedService", () => {
     expect(createVerifiedProposal).toHaveBeenCalledWith("e1", expect.anything(), null);
     expect(report).toMatchObject({ created: 1, duplicates: 1, exerciseNotFound: ["D"] });
     expect(report.rejectedByYoutube).toHaveLength(1);
+  });
+
+  it("no crea la propuesta si el nombre es ambiguo y lo lista en ambiguous", async () => {
+    const createVerifiedProposal = jest.fn();
+    const service = build({
+      findGlobalExerciseByName: jest.fn().mockResolvedValue(AMBIGUOUS_EXERCISE),
+      createVerifiedProposal,
+    });
+    const report = await service.seed(manifest(["Curl"]), { apply: true });
+    expect(report).toMatchObject({ ambiguous: ["Curl"], created: 0 });
+    expect(createVerifiedProposal).not.toHaveBeenCalled();
   });
 });
