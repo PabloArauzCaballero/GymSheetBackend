@@ -110,3 +110,35 @@ describe("onboarding limitations (F3)", () => {
     expect(without.state.limitations).toBeNull();
   });
 });
+
+describe("savePreferences sobre un onboarding COMPLETED (F3)", () => {
+  it("conserva status, completedAt y pasos; solo actualiza los valores", async () => {
+    const done = new Date("2026-01-01");
+    const { service, state } = setup({
+      status: OnboardingStatus.COMPLETED, completedAt: done, currentStep: 5, completedSteps: [1, 2, 3, 4, 5], consentHealth: true,
+    });
+    await service.savePreferences(
+      "u1", { ...preferences, limitations: ["RODILLA"], sessionMinutes: 45, consentHealth: true } as never, "WEB");
+    expect(state.status).toBe(OnboardingStatus.COMPLETED);
+    expect(state.completedAt).toBe(done);
+    expect(state.currentStep).toBe(5);
+    expect(state.completedSteps).toEqual([1, 2, 3, 4, 5]);
+    expect(state.limitations).toEqual(["RODILLA"]);
+    expect(state.sessionMinutes).toBe(45);
+  });
+
+  it("no renueva el consentimiento de salud vigente si no llega versión", async () => {
+    const { service, consents } = setup({ consentHealth: true });
+    await service.savePreferences("u1", { ...preferences, consentHealth: true }, "WEB");
+    expect(consents.grant).not.toHaveBeenCalled();
+  });
+
+  it("null borra limitaciones, foco y minutos", async () => {
+    const { service, state } = setup({ consentHealth: true, limitations: ["RODILLA"], focusMuscles: ["CHEST"], sessionMinutes: 45 });
+    await service.savePreferences(
+      "u1", { ...preferences, limitations: null, focusMuscles: null, sessionMinutes: null, consentHealth: true }, "WEB");
+    expect(state.limitations).toBeNull();
+    expect(state.focusMuscles).toBeNull();
+    expect(state.sessionMinutes).toBeNull();
+  });
+});

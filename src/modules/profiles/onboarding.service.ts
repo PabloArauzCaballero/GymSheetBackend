@@ -107,10 +107,14 @@ export class OnboardingService {
       const state = await this.repository.getOrCreate(userId, transaction);
       // Without consent an open grant is revoked, which also erases any stored text.
       if (values.consentHealth) {
-        await this.consents.grant(userId, "HEALTH", consentHealthVersion ?? CONSENT_VERSIONS.HEALTH, channel, transaction);
+        // Sin versión explícita y con consentimiento ya vigente no se renueva en silencio (el usuario no vio el texto).
+        if (consentHealthVersion || !state.consentHealth) await this.consents.grant(userId, "HEALTH", consentHealthVersion ?? CONSENT_VERSIONS.HEALTH, channel, transaction);
       } else await this.consents.revoke(userId, "HEALTH", transaction);
       // Sin consentimiento de salud no se guarda ningún dato de salud (texto ni limitaciones).
-      await this.advance(state, 3, values.consentHealth ? values : { ...values, physicalConsiderations: null, limitations: null }, transaction);
+      const toSave = values.consentHealth ? values : { ...values, physicalConsiderations: null, limitations: null };
+      // Un onboarding ya COMPLETED (p. ej. «Guardar en mi perfil») no se degrada: solo se actualizan los valores.
+      if (state.status === OnboardingStatus.COMPLETED) await state.update(toSave, { transaction });
+      else await this.advance(state, 3, toSave, transaction);
     });
     return this.getState(userId);
   }
