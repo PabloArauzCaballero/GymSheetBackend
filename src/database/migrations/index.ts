@@ -1,3 +1,5 @@
+import { onboardingRepiInputsMigration } from "./202612300201-onboarding-repi-inputs";
+import { exerciseTrainingTraitsMigration } from "./202612300202-exercise-training-traits";
 import { hardeningExerciseDataMigration } from "./202607170001-hardening-exercise-data";
 import { facilitiesMembershipMigration } from "./202607190001-facilities-membership";
 import { accessNotificationsOutboxMigration } from "./202607190002-access-notifications-outbox";
@@ -324,6 +326,8 @@ export const databaseMigrations: DatabaseMigration[] = [
   profileGoalSportPerformanceMigration,
   validateProfileGoalCheckMigration,
   moderationReportsReporterIndexMigration,
+  onboardingRepiInputsMigration,
+  exerciseTrainingTraitsMigration,
   relabelFreeExerciseDbLicenseMigration,
   exerciseVideoRefsMigration,
 ];

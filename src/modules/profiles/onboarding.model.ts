@@ -50,6 +50,16 @@ export class OnboardingModel extends Model {
   declare heightUnit: "CM" | "IN";
   @Column({ type: DataType.DECIMAL(7, 2), field: "height_value" })
   declare heightValue: string | null;
+  @Column({ type: DataType.INTEGER, field: "session_minutes" })
+  declare sessionMinutes: number | null;
+  @Column({ type: DataType.JSONB, field: "limitations" })
+  declare limitations: string[] | null;
+  @Column({ type: DataType.JSONB, field: "focus_muscles" })
+  declare focusMuscles: string[] | null;
+  @Column({ type: DataType.STRING(60), field: "sport" })
+  declare sport: string | null;
+  @Column({ type: DataType.JSONB, field: "days_available" })
+  declare daysAvailable: number[] | null;
   @Column({ type: DataType.BOOLEAN, field: "consent_health" })
   declare consentHealth: boolean;
   @Column({ type: DataType.BOOLEAN, field: "consent_data" })

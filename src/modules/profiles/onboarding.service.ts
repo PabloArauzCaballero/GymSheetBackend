@@ -95,7 +95,11 @@ export class OnboardingService {
   /** Physical considerations are health data: kept only with the ledger HEALTH consent (ADR-0014). */
   async savePreferences(userId: string, input: OnboardingPreferencesInput, channel: LegalChannel) {
     const { consentHealthVersion, ...values } = input;
-    if (values.physicalConsiderations && !values.consentHealth) {
+    // Campos nuevos opcionales: si no llegan, no se tocan (las apps viejas no los envían).
+    for (const key of ["sessionMinutes", "limitations", "focusMuscles", "sport", "daysAvailable"] as const) {
+      if (values[key] === undefined) delete values[key];
+    }
+    if ((values.physicalConsiderations || values.limitations?.length) && !values.consentHealth) {
       throw new DomainException(HttpStatus.BAD_REQUEST, "CONSENT_REQUIRED",
         "Para guardar tus consideraciones físicas primero tienes que dar tu consentimiento de salud.", { kind: "HEALTH" });
     }
@@ -103,9 +107,14 @@ export class OnboardingService {
       const state = await this.repository.getOrCreate(userId, transaction);
       // Without consent an open grant is revoked, which also erases any stored text.
       if (values.consentHealth) {
-        await this.consents.grant(userId, "HEALTH", consentHealthVersion ?? CONSENT_VERSIONS.HEALTH, channel, transaction);
+        // Sin versión explícita y con consentimiento ya vigente no se renueva en silencio (el usuario no vio el texto).
+        if (consentHealthVersion || !state.consentHealth) await this.consents.grant(userId, "HEALTH", consentHealthVersion ?? CONSENT_VERSIONS.HEALTH, channel, transaction);
       } else await this.consents.revoke(userId, "HEALTH", transaction);
-      await this.advance(state, 3, values.consentHealth ? values : { ...values, physicalConsiderations: null }, transaction);
+      // Sin consentimiento de salud no se guarda ningún dato de salud (texto ni limitaciones).
+      const toSave = values.consentHealth ? values : { ...values, physicalConsiderations: null, limitations: null };
+      // Un onboarding ya COMPLETED (p. ej. «Guardar en mi perfil») no se degrada: solo se actualizan los valores.
+      if (state.status === OnboardingStatus.COMPLETED) await state.update(toSave, { transaction });
+      else await this.advance(state, 3, toSave, transaction);
     });
     return this.getState(userId);
   }
@@ -264,6 +273,11 @@ export class OnboardingService {
       availableEquipment: state.availableEquipment,
       trainingPreferences: state.trainingPreferences,
       physicalConsiderations: state.physicalConsiderations,
+      sessionMinutes: state.sessionMinutes ?? null,
+      limitations: state.consentHealth ? (state.limitations ?? null) : null,
+      focusMuscles: state.focusMuscles ?? null,
+      sport: state.sport ?? null,
+      daysAvailable: state.daysAvailable ?? null,
       weightUnit: state.weightUnit,
       heightUnit: state.heightUnit,
       height: state.heightValue ? Number(state.heightValue) : null,

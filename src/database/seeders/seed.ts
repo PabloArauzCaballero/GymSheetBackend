@@ -11,6 +11,7 @@ import {
   seedExercisesFromSnapshot,
   type SnapshotSeedResult,
 } from "./exercises-snapshot.seed";
+import { seedExerciseTrainingTraits } from "./exercise-training-traits.seed";
 import { databaseModels } from "../models";
 import { seedCustomerExperience } from "./customer-experience.seed";
 import { seedFacilities } from "./facilities.seed";
@@ -287,6 +288,7 @@ export async function runSeeds(mode: SeedMode): Promise<void> {
           sequelize,
           transaction,
         );
+        await seedExerciseTrainingTraits(sequelize, transaction);
         await seedEquipmentCatalog(sequelize, transaction);
         // Después del catálogo y no antes: enlazar ejercicios con máquinas
         // exige que las máquinas ya existan. Es lo que permite que el gimnasio

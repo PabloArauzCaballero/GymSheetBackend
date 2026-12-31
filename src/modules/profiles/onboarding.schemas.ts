@@ -14,6 +14,32 @@ export const onboardingGoalsSchema = z.object({
   primaryGoal: z.nativeEnum(FitnessGoal),
 });
 
+/** Zonas con limitación (lista cerrada, sin texto libre). Datos de salud: exigen consentimiento. */
+export const ONBOARDING_LIMITATION_CODES = [
+  "RODILLA",
+  "HOMBRO",
+  "ESPALDA_BAJA",
+  "CUELLO",
+  "MUNECA",
+  "CODO",
+  "CADERA",
+  "CARDIOVASCULAR",
+  "EMBARAZO",
+  "POSTOPERATORIO",
+] as const;
+export const ONBOARDING_FOCUS_MUSCLES = [
+  "CHEST",
+  "BACK",
+  "SHOULDERS",
+  "BICEPS",
+  "TRICEPS",
+  "QUADS",
+  "HAMSTRINGS",
+  "GLUTES",
+  "CALVES",
+  "CORE",
+] as const;
+
 export const onboardingPreferencesSchema = z.object({
   experienceLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]),
   weeklyFrequency: z.number().int().min(1).max(7),
@@ -25,6 +51,13 @@ export const onboardingPreferencesSchema = z.object({
   /** Version of the health consent text shown; defaults to the current one. */
   consentHealthVersion: z.string().trim().min(1).max(20).optional(),
   consentData: z.boolean(),
+  /** Opcionales (Repi, F3): las apps instaladas no los envían. */
+  sessionMinutes: z.number().int().min(15).max(180).nullable().optional(),
+  limitations: z.array(z.enum(ONBOARDING_LIMITATION_CODES)).max(10).nullable().optional(),
+  focusMuscles: z.array(z.enum(ONBOARDING_FOCUS_MUSCLES)).max(3).nullable().optional(),
+  sport: z.string().trim().min(1).max(60).nullable().optional(),
+  // 1 = lunes ... 7 = domingo: el mismo `Weekday` que usa el motor de rutinas.
+  daysAvailable: z.array(z.number().int().min(1).max(7)).max(7).nullable().optional(),
 });
 
 export const onboardingEquipmentSchema = z.object({

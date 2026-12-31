@@ -53,6 +53,8 @@
     "db:snapshot:exercises": "ts-node src/workers/exercises-snapshot.command.ts",
     "db:media:ejercicios": "ts-node src/workers/exercise-media-upload.command.ts",
     "db:media:ejercicios:prod": "node dist/workers/exercise-media-upload.command.js",
+    "db:traits:relink": "ts-node src/workers/exercise-traits-relink.command.ts",
+    "db:traits:relink:prod": "node dist/workers/exercise-traits-relink.command.js",
     "db:import:biblioteca": "ts-node src/workers/exercise-library-import.command.ts",
     "db:import:biblioteca:prod": "node dist/workers/exercise-library-import.command.js",
     "worker:reminders:prod": "node dist/workers/membership-reminder.worker.js",

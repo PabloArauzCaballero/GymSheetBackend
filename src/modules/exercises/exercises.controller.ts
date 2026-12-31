@@ -1,4 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, HttpStatus, Param, Patch, Post, Query, Res } from '@nestjs/common';
+import type { Response } from 'express';
+import { enginePoolEtag, matchesIfNoneMatch } from './engine-pool';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { UserRole } from '../../common/enums/domain.enums';
@@ -44,6 +46,27 @@ export class ExercisesController {
     @Query(new ZodValidationPipe(exerciseShortcutsSchema)) query: ExerciseShortcutsInput,
   ) {
     return this.exercisesService.listShortcuts(authenticatedUser.id, query.limit);
+  }
+
+  /**
+   * Pool curado del motor de rutinas de Repi (F3): ejercicios con sus rasgos de
+   * entrenamiento y el id real del catálogo. Cambia solo al re-sembrar, así que
+   * el cliente lo cachea con ETag (`If-None-Match` → 304). Antes de `:id`.
+   */
+  @Get('engine-pool')
+  async getEnginePool(
+    @Headers('if-none-match') ifNoneMatch: string | undefined,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const pool = await this.exercisesService.getEnginePool();
+    const etag = enginePoolEtag(pool);
+    response.setHeader('ETag', etag);
+    response.setHeader('Cache-Control', 'private, max-age=0, must-revalidate');
+    if (matchesIfNoneMatch(ifNoneMatch, etag)) {
+      response.status(HttpStatus.NOT_MODIFIED);
+      return;
+    }
+    return pool;
   }
 
   /** Debe declararse antes de `:id`, o el parámetro capturaría "taxonomy". */
