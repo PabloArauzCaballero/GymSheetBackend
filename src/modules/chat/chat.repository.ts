@@ -1,5 +1,5 @@
 import { chatRequestFingerprint } from "./chat-request-fingerprint";
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectModel } from "@nestjs/sequelize";
 import { hasOpenReportSql } from "../../common/moderation/open-report.sql";
 import { literal, Op, QueryTypes, Transaction, type WhereOptions } from "sequelize";
@@ -133,6 +133,8 @@ const MESSAGE_ID_IN_UPDATE = '"chat"."messages"."id"';
 
 @Injectable()
 export class ChatRepository {
+  private readonly logger = new Logger(ChatRepository.name);
+
   constructor(
     private readonly sequelize: Sequelize,
     @InjectModel(ConversationModel)
@@ -576,11 +578,13 @@ export class ChatRepository {
    * and publish the socket event. Previously it was three transactions, each
    * taking `FOR UPDATE` on the conversation again, with ~15 round trips.
    *
-   * Revocation guarantees are unchanged: the lock taken first is held until
-   * commit, so a revocation, a global delete or a local hide cannot commit
-   * between the checks and `publish`; `publish` runs synchronously under it.
-   * The event is published in `afterCommit`, so it never precedes visibility
-   * and never leaves on rollback.
+   * Revocation guarantees are unchanged: the event leaves in `afterCommit`
+   * (never before visibility, never on rollback) and there it is re-validated
+   * through `publishMessageIfVisible`, which takes the conversation lock again
+   * and runs `publish` synchronously under it. A revocation, global delete or
+   * local hide that commits between the send and the emission therefore
+   * suppresses the event. That second lock is taken after the response path
+   * is already free (fire-and-forget), so the sender's ack does not wait on it.
    */
   sendMessage(
     conversationId: string,
@@ -596,7 +600,18 @@ export class ChatRepository {
       const extras = (await this.messageExtras([message], senderId, transaction)).get(message.id);
       // Tras el commit: un destinatario que reciba el evento ya ve el mensaje y,
       // si la transaccion hace rollback, no sale ningun evento fantasma.
-      if (created) transaction.afterCommit(() => publish(message, extras));
+      if (created) {
+        transaction.afterCommit(() => {
+          void this.publishMessageIfVisible(conversationId, message.id, () => publish(message, extras)).catch(
+            (error: unknown) => this.logger.warn({
+              event: "chat.publish_after_commit_failed",
+              conversationId,
+              messageId: message.id,
+              reason: error instanceof Error ? error.name : "UnknownError",
+            }),
+          );
+        });
+      }
       return { message, created, extras };
     });
   }
@@ -900,6 +915,11 @@ export class ChatRepository {
              FROM chat.conversations cc
              JOIN chat.participants mp ON mp.conversation_id = cc.id AND mp.user_id = :userId
             WHERE cc.revoked_at IS NULL
+              -- Same rows the outer JOINs keep: a page cut here must not shrink
+              -- afterwards, or limit+1 would no longer signal "there is more".
+              AND EXISTS (SELECT 1 FROM chat.participants op
+                            JOIN public.usuarios ou ON ou.id = op.user_id
+                           WHERE op.conversation_id = cc.id AND op.user_id <> :userId)
               ${after ? `AND ((cc.system_kind IS NULL) > :afterFlag
                    OR ((cc.system_kind IS NULL) = :afterFlag
                        AND (COALESCE(cc.last_activity_at, cc.created_at) < :afterAt::timestamptz

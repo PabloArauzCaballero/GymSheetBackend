@@ -29,7 +29,7 @@ const upStatements = [
      FOR EACH ROW EXECUTE FUNCTION chat.bump_conversation_activity()`,
   `CREATE INDEX IF NOT EXISTS ix_chat_messages_conversation_page
      ON chat.messages (conversation_id, created_at DESC, id DESC)`,
-  `CREATE INDEX IF NOT EXISTS ix_chat_participants_user
+  `CREATE INDEX IF NOT EXISTS ix_chat_participants_user_conversation
      ON chat.participants (user_id, conversation_id)`,
 ] as const;
 
@@ -38,7 +38,7 @@ const downStatements = [
   `DROP TRIGGER IF EXISTS tr_chat_events_activity ON chat.conversation_events`,
   `DROP TRIGGER IF EXISTS tr_chat_messages_activity ON chat.messages`,
   `DROP FUNCTION IF EXISTS chat.bump_conversation_activity()`,
-  `DROP INDEX IF EXISTS chat.ix_chat_participants_user`,
+  `DROP INDEX IF EXISTS chat.ix_chat_participants_user_conversation`,
   `DROP INDEX IF EXISTS chat.ix_chat_messages_conversation_page`,
   `ALTER TABLE chat.conversations DROP COLUMN IF EXISTS last_activity_at`,
 ] as const;

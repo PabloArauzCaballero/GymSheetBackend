@@ -176,22 +176,22 @@ export class ChatService {
     // por socket): ver `ChatRepository.sendMessage`. La respuesta se arma con
     // la fila recién escrita bajo el mismo bloqueo, así que no hace falta el
     // «refresh» posterior.
-    let response: MessageResponse | undefined;
     const { message, created, extras } = await this.repository.sendMessage(
       conversationId,
       senderId,
       fields,
       clientRequestId,
+      // Se llama tras el commit y solo si el mensaje sigue visible (revalidado bajo bloqueo).
       (written, writtenExtras) => {
-        response = mapMessageToResponse(written, { extras: writtenExtras });
-        this.chatEvents.emitMessage(response);
+        this.chatEvents.emitMessage(mapMessageToResponse(written, { extras: writtenExtras }));
       },
     );
+    const response = mapMessageToResponse(message, { extras });
     // El push va fuera del camino crítico: esperar al proveedor de push (HTTP
     // externo, a veces segundos) retrasaba el ack de quien envía.
     // `pushToAbsentRecipients` nunca lanza: captura y registra sus fallos.
-    if (created && response) void this.pushToAbsentRecipients(response, senderId);
-    return response ?? mapMessageToResponse(message, { extras });
+    if (created) void this.pushToAbsentRecipients(response, senderId);
+    return response;
   }
 
   /**
