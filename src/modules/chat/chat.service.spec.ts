@@ -15,6 +15,7 @@ import { ChatPresenceService } from "./chat-presence.service";
 import { ChatRepository } from "./chat.repository";
 import { ChatService } from "./chat.service";
 import { ChatMediaCipher } from "./chat-media-cipher";
+import { rangedStorage, readMedia } from "./chat-media-test-support";
 import { stripChatImageMetadata } from "./chat-image-metadata";
 import { SystemChatService } from "./system-chat.service";
 
@@ -33,8 +34,7 @@ function createService(
   chatMediaCipher = new ChatMediaCipher("test-secret-that-is-long-enough-to-derive-a-key"),
   notificationPreferences?: Pick<NotificationService, "allowsMessagePreview">,
 ): ChatService {
-  return new ChatService(
-    {
+  const repository: Record<string, any> = {
       // Por defecto nadie más en la conversación: los casos que no van de
       // avisos no deberían tener que declarar destinatarios.
       listOtherParticipants: jest.fn().mockResolvedValue([]),
@@ -55,7 +55,29 @@ function createService(
       // Not a business conversation unless a case says so.
       assertBusinessSenderActive: jest.fn().mockResolvedValue(undefined),
       ...repositoryOverrides,
-    } as unknown as ChatRepository,
+  };
+  // The single-transaction send (`ChatRepository.sendMessage`) is faked on top of the
+  // finer-grained mocks the cases below declare: membership, write permission,
+  // idempotent create, extras, then publish — the same order the real one runs in.
+  repository.sendMessage ??= async (
+    conversationId: string,
+    senderId: string,
+    fields: unknown,
+    clientRequestId: string | undefined,
+    publish: (message: MessageModel, extras: unknown) => void,
+  ) => {
+    const participant = await repository.getParticipant?.(conversationId, senderId);
+    if (!participant) throw new NotFoundException("Conversación no encontrada.");
+    if (!participant.canWrite) throw new ForbiddenException("Esta conversación es de solo lectura.");
+    const { message, created } = clientRequestId
+      ? await repository.createMessageIdempotent(conversationId, senderId, clientRequestId, fields)
+      : { message: await repository.createMessage(conversationId, senderId, fields), created: true };
+    const extras = (await repository.messageExtras([message], senderId)).get(message.id);
+    if (created) publish(message, extras);
+    return { message, created, extras };
+  };
+  return new ChatService(
+    repository as unknown as ChatRepository,
     { isConnected: jest.fn().mockResolvedValue(true), ...socialOverrides } as unknown as SocialService,
     {
       emitMessage: jest.fn(),
@@ -373,7 +395,7 @@ describe("ChatService.sendMediaMessage", () => {
       {},
       {},
       {},
-      { upload, download },
+      { upload, download, ...rangedStorage(() => upload.mock.calls[0]?.[0].buffer as Buffer) },
       cipher,
     );
 
@@ -389,12 +411,12 @@ describe("ChatService.sendMediaMessage", () => {
     const recovered = cipher.decrypt(upload.mock.calls[0]?.[0].buffer as Buffer);
     expect(file.buffer.includes(Buffer.from("Exif\0\0"))).toBe(true);
     expect(recovered.includes(Buffer.from("Exif\0\0"))).toBe(false);
-    await expect(service.downloadMedia("conv-1", "msg-3", userB)).resolves.toEqual({
+    await expect(readMedia(service, "conv-1", "msg-3", userB)).resolves.toEqual({
       buffer: recovered,
       mimeType: "image/jpeg",
     });
-    await expect(service.downloadMedia("conv-1", "msg-3", "outsider")).rejects.toThrow(NotFoundException);
-    expect(download).toHaveBeenCalledTimes(1);
+    await expect(readMedia(service, "conv-1", "msg-3", "outsider")).rejects.toThrow(NotFoundException);
+    expect(download).not.toHaveBeenCalled(); // chunked upload: ranged reads, never a whole-object download
     expect(createMessage).toHaveBeenCalledWith(
       "conv-1",
       userA,
@@ -435,7 +457,8 @@ describe("ChatService.downloadMedia", () => {
   const cipher = new ChatMediaCipher("test-secret-that-is-long-enough-to-derive-a-key");
 
   it("serves decrypted bytes only after confirming active conversation membership", async () => {
-    const download = jest.fn().mockResolvedValue(cipher.encrypt(Buffer.from("private bytes")));
+    const encrypted = cipher.encrypt(Buffer.from("private bytes"));
+    const download = jest.fn().mockResolvedValue(encrypted);
     const service = createService({
       getParticipant: jest.fn().mockResolvedValue({ canWrite: true }),
       getMessage: jest.fn().mockResolvedValue({
@@ -447,9 +470,9 @@ describe("ChatService.downloadMedia", () => {
         mediaMimeType: "image/jpeg",
         viewOnce: false,
       }),
-    }, {}, {}, {}, {}, {}, {}, { download }, cipher);
+    }, {}, {}, {}, {}, {}, {}, { download, ...rangedStorage(() => encrypted) }, cipher);
 
-    await expect(service.downloadMedia("conv-1", "msg-1", userA)).resolves.toEqual({
+    await expect(readMedia(service, "conv-1", "msg-1", userA)).resolves.toEqual({
       buffer: Buffer.from("private bytes"), mimeType: "image/jpeg",
     });
     expect(download).toHaveBeenCalledWith("users/u/chats/c/file.jpg");
@@ -457,9 +480,9 @@ describe("ChatService.downloadMedia", () => {
 
   it("does not fetch media after the conversation has been revoked", async () => {
     const download = jest.fn();
-    const service = createService({ getParticipant: jest.fn().mockResolvedValue(null) }, {}, {}, {}, {}, {}, {}, { download }, cipher);
+    const service = createService({ getParticipant: jest.fn().mockResolvedValue(null) }, {}, {}, {}, {}, {}, {}, { download, ...rangedStorage(() => Buffer.alloc(0)) }, cipher);
 
-    await expect(service.downloadMedia("conv-1", "msg-1", userA)).rejects.toThrow(NotFoundException);
+    await expect(readMedia(service, "conv-1", "msg-1", userA)).rejects.toThrow(NotFoundException);
     expect(download).not.toHaveBeenCalled();
   });
 
@@ -477,9 +500,9 @@ describe("ChatService.downloadMedia", () => {
         viewOnce: true,
         viewedAt: null,
       }),
-    }, {}, {}, {}, {}, {}, {}, { download }, cipher);
+    }, {}, {}, {}, {}, {}, {}, { download, ...rangedStorage(() => Buffer.alloc(0)) }, cipher);
 
-    await expect(service.downloadMedia("conv-1", "msg-1", userA)).rejects.toThrow(ForbiddenException);
+    await expect(readMedia(service, "conv-1", "msg-1", userA)).rejects.toThrow(ForbiddenException);
     expect(download).not.toHaveBeenCalled();
   });
 });
@@ -892,5 +915,27 @@ describe("ChatService avisa por push a quien no está conectado", () => {
     await expect(service.sendMessage("conv-1", userA, "hola")).resolves.toMatchObject({
       id: "msg-push-1",
     });
+  });
+});
+
+describe("ChatService.listMessages read path (M04)", () => {
+  it("does not wait for, nor fail because of, the delivered-cursor write", async () => {
+    const markDelivered = jest.fn(() => new Promise<void>(() => undefined)); // never settles
+    const service = createService({
+      getParticipant: jest.fn().mockResolvedValue({ canWrite: true }),
+      listMessages: jest.fn().mockResolvedValue([]),
+      markDelivered,
+    });
+    await expect(service.listMessages("conv-1", userA, 20)).resolves.toEqual([]);
+    expect(markDelivered).toHaveBeenCalledWith("conv-1", userA);
+  });
+
+  it("swallows a failing delivered-cursor write", async () => {
+    const service = createService({
+      getParticipant: jest.fn().mockResolvedValue({ canWrite: true }),
+      listMessages: jest.fn().mockResolvedValue([]),
+      markDelivered: jest.fn().mockRejectedValue(new Error("db down")),
+    });
+    await expect(service.listMessages("conv-1", userA, 20)).resolves.toEqual([]);
   });
 });

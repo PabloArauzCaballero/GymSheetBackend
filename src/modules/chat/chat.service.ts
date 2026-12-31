@@ -8,10 +8,11 @@ import { MEDIA_STORAGE_PROVIDER, MediaStorageProvider } from "../media/media-sto
 import { ChatEventsService } from "./chat-events.service";
 import { ChatPresenceService } from "./chat-presence.service";
 import { ChatHistoryItem, mapConversationSummary, mapPendingReplies, mapDisappearingTimerEvent, mapMessageToResponse, mapTrainingInviteEvent, MessageResponse } from "./chat.mapper";
-import { MessageCreateFields, ChatRepository } from "./chat.repository";
+import { ConversationCursor, MessageCreateFields, ChatRepository } from "./chat.repository";
 import { ConversationParticipantModel } from "./conversation-participant.model";
 import { SystemChatService } from "./system-chat.service";
 import { ChatMediaCipher } from "./chat-media-cipher";
+import { openChatMedia, OpenedChatMedia } from "./chat-media-stream";
 import { stripChatImageMetadata } from "./chat-image-metadata";
 import { isChatStickerId } from "./chat-sticker-catalog";
 import { validateChatAudio } from "./chat-audio-validation";
@@ -31,6 +32,22 @@ export function isViewOnceAudioPlaybackExpired(
 ): boolean {
   if (message.type !== "audio" || !message.viewOnce || !message.viewedAt) return false;
   return nowMs - message.viewedAt.getTime() > VIEW_ONCE_AUDIO_PLAYBACK_WINDOW_MS;
+}
+
+export function encodeConversationCursor(cursor: ConversationCursor): string {
+  return Buffer.from(JSON.stringify([cursor.flag ? 1 : 0, cursor.at, cursor.id]), "utf8").toString("base64url");
+}
+
+export function decodeConversationCursor(raw: string): ConversationCursor {
+  try {
+    const [flag, at, id] = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as unknown[];
+    if ((flag !== 0 && flag !== 1) || typeof at !== "string" || typeof id !== "string"
+      || !/^[0-9a-f-]{36}$/iu.test(id)
+      || !/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}(:?\d{2})?)$/u.test(at)) throw new Error("bad cursor");
+    return { flag: flag === 1, at, id };
+  } catch {
+    throw new BadRequestException("Cursor no válido.");
+  }
 }
 
 /** Shape de Multer `memoryStorage`, mismo contrato que usa `profile-photos`. */
@@ -100,6 +117,25 @@ export class ChatService {
     return rows.map((row) => mapConversationSummary(row, this.presence.isOnline(row.other_user_id)));
   }
 
+  /**
+   * Página de la lista de conversaciones (opt-in con `limit`): el cursor es
+   * opaco para el cliente. Sin `limit` rige `listConversations` (contrato viejo).
+   */
+  async listConversationsPage(userId: string, limit: number, cursor?: string) {
+    const after = cursor ? decodeConversationCursor(cursor) : undefined;
+    // Los chats del sistema se aseguran en la primera página: es la que abre la app.
+    if (!after) await this.systemChat.ensureSystemConversations(userId);
+    const rows = await this.repository.listConversationsForUser(userId, { limit: limit + 1, ...(after ? { after } : {}) });
+    const visible = rows.slice(0, limit);
+    const last = visible.at(-1);
+    return {
+      items: visible.map((row) => mapConversationSummary(row, this.presence.isOnline(row.other_user_id))),
+      nextCursor: rows.length > limit && last?.sort_at && last.sort_flag !== undefined
+        ? encodeConversationCursor({ flag: last.sort_flag, at: last.sort_at, id: last.conversation_id })
+        : null,
+    };
+  }
+
   /** Matches que esperan respuesta mía: lo que lee el widget «Matches» de la app. */
   async pendingReplies(userId: string) {
     return mapPendingReplies(await this.repository.listPendingReplies(userId));
@@ -110,7 +146,11 @@ export class ChatService {
     const messages = await this.repository.listMessages(conversationId, userId, limit, before, beforeId);
     // Traer el historial es, como mínimo, haberlo recibido: adelanta el
     // cursor de entregado aunque el socket nunca haya estado conectado.
-    await this.markDelivered(conversationId, userId);
+    // Fuera del camino de lectura (M04): ni la respuesta espera esa escritura
+    // ni un fallo suyo puede romper la lectura del historial.
+    void this.markDelivered(conversationId, userId).catch((error: unknown) => {
+      this.logger.warn({ event: "chat.mark_delivered_failed", conversationId, reason: error instanceof Error ? error.name : "UnknownError" });
+    });
     const extras = await this.repository.messageExtras(
       messages.flatMap((record) => (record.kind === "message" ? [record.message] : [])),
       userId,
@@ -132,28 +172,26 @@ export class ChatService {
     fields: MessageCreateFields,
     clientRequestId?: string,
   ): Promise<MessageResponse> {
-    const participant = await this.assertParticipant(conversationId, senderId);
-    if (!participant.canWrite) {
-      throw new ForbiddenException("Esta conversación es de solo lectura.");
-    }
-    const { message, created } = clientRequestId
-      ? await this.repository.createMessageIdempotent(conversationId, senderId, clientRequestId, fields)
-      : { message: await this.repository.createMessage(conversationId, senderId, fields), created: true };
-    // Quien envía no puede citar algo que ocultó (lo valida la creación), así
-    // que su vista de la cita sirve también para el evento de la sala.
-    const extras = (await this.repository.messageExtras([message], senderId)).get(message.id);
+    // Una sola transacción (pertenencia, escritura, idempotencia, cita, evento
+    // por socket): ver `ChatRepository.sendMessage`. La respuesta se arma con
+    // la fila recién escrita bajo el mismo bloqueo, así que no hace falta el
+    // «refresh» posterior.
+    const { message, created, extras } = await this.repository.sendMessage(
+      conversationId,
+      senderId,
+      fields,
+      clientRequestId,
+      // Se llama tras el commit y solo si el mensaje sigue visible (revalidado bajo bloqueo).
+      (written, writtenExtras) => {
+        this.chatEvents.emitMessage(mapMessageToResponse(written, { extras: writtenExtras }));
+      },
+    );
     const response = mapMessageToResponse(message, { extras });
-    if (created) {
-      const published = await this.repository.publishMessageIfVisible(conversationId, message.id, () => {
-        this.chatEvents.emitMessage(response);
-      });
-      // El push va fuera del camino crítico: el mensaje ya está escrito y
-      // emitido por el socket, y esperar al proveedor de push (HTTP externo,
-      // a veces segundos) retrasaba el ack de quien envía. `pushToAbsentRecipients`
-      // nunca lanza: captura y registra sus propios fallos.
-      if (published) void this.pushToAbsentRecipients(response, senderId);
-    }
-    return mapMessageToResponse(await this.repository.refreshMessageForResponse(message), { extras });
+    // El push va fuera del camino crítico: esperar al proveedor de push (HTTP
+    // externo, a veces segundos) retrasaba el ack de quien envía.
+    // `pushToAbsentRecipients` nunca lanza: captura y registra sus fallos.
+    if (created) void this.pushToAbsentRecipients(response, senderId);
+    return response;
   }
 
   /**
@@ -328,7 +366,7 @@ export class ChatService {
     if (plainBuffer.byteLength > env.CHAT_MEDIA_MAX_BYTES) {
       throw new BadRequestException(`El archivo excede el tamaño máximo de ${env.CHAT_MEDIA_MAX_BYTES} bytes.`);
     }
-    const encryptedBuffer = this.mediaCipher.encrypt(plainBuffer);
+    const encryptedBuffer = this.mediaCipher.encryptChunked(plainBuffer);
     const stored = await this.mediaStorage.upload(
       {
         originalName: file.originalname,
@@ -418,11 +456,17 @@ export class ChatService {
     return this.persistMessage(targetConversationId, userId, { type: source.type, body: source.body, forwarded: true });
   }
 
-  async downloadMedia(
+  /**
+   * Opens a chat attachment for streaming. Access rules are the same as ever;
+   * the difference is that bytes now flow from storage chunk by chunk instead
+   * of the whole encrypted file being downloaded and decrypted in memory.
+   */
+  async openMedia(
     conversationId: string,
     messageId: string,
     userId: string,
-  ): Promise<{ buffer: Buffer; mimeType: string }> {
+    rangeHeader: string | undefined,
+  ): Promise<OpenedChatMedia & { mimeType: string }> {
     await this.assertParticipant(conversationId, userId);
     const message = await this.repository.getMessage(conversationId, messageId, userId);
     if (!message?.mediaKey || !message.mediaMimeType) throw new NotFoundException("Archivo no encontrado.");
@@ -438,12 +482,18 @@ export class ChatService {
     }
 
     try {
-      const encrypted = await this.mediaStorage.download(message.mediaKey);
-      // La descarga puede esperar I/O remoto: una revocación ocurrida durante
-      // esa espera debe bloquear también la respuesta que ya estaba en curso.
-      await this.assertParticipant(conversationId, userId);
-      if (!await this.repository.getMessage(conversationId, messageId, userId)) throw new NotFoundException("Archivo no encontrado.");
-      return { buffer: this.mediaCipher.decrypt(encrypted), mimeType: message.mediaMimeType };
+      const opened = await openChatMedia(this.mediaStorage, this.mediaCipher, message.mediaKey, rangeHeader);
+      // Opening can wait on remote I/O: a revocation that happened meanwhile
+      // must block the response, and it does because no byte has been sent to
+      // the client yet (the controller starts piping after this returns).
+      try {
+        await this.assertParticipant(conversationId, userId);
+        if (!await this.repository.getMessage(conversationId, messageId, userId)) throw new NotFoundException("Archivo no encontrado.");
+      } catch (error) {
+        opened.stream.destroy();
+        throw error;
+      }
+      return { ...opened, mimeType: message.mediaMimeType };
     } catch {
       // Nunca devolver al cliente el storage key, la ruta local o el error del proveedor.
       throw new NotFoundException("Archivo no encontrado.");

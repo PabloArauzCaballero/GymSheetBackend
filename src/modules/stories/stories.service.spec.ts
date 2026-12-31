@@ -68,6 +68,46 @@ function createService(
   );
 }
 
+describe("StoriesService.upload thumbnail", () => {
+  it("renders and stores the thumbnail at upload and records its key (M03)", async () => {
+    const photo = await sharp({ create: { width: 800, height: 600, channels: 3, background: "#336699" } }).jpeg().toBuffer();
+    const create = jest.fn().mockResolvedValue({ id: "story-1", userId, mediaUrl: "u", mediaType: "image", createdAt: new Date(), expiresAt: new Date(), audienceMode: "ALL_CONNECTIONS", caption: null });
+    const upload = jest.fn()
+      .mockResolvedValueOnce({ provider: "local", key: "users/a/stories/full.jpg", url: "u", sizeBytes: 1, checksumSha256: "c", reused: false })
+      .mockResolvedValueOnce({ provider: "local", key: "users/a/stories/thumb.webp", url: "u", sizeBytes: 1, checksumSha256: "t", reused: false });
+    const service = createService({ create }, { upload });
+    await service.upload(userId, "default", { originalname: "p.jpg", mimetype: "image/jpeg", size: photo.length, buffer: photo });
+    expect(upload).toHaveBeenCalledTimes(2);
+    expect(upload.mock.calls[1]?.[0]).toMatchObject({ mimeType: "image/webp" });
+    expect(create).toHaveBeenCalledWith(userId, "default", expect.any(Object), "image", "ALL_CONNECTIONS", [], undefined, null, "users/a/stories/thumb.webp");
+  });
+
+  it("serves the stored thumbnail without touching the original", async () => {
+    const thumb = Buffer.from("webp-bytes");
+    const download = jest.fn().mockResolvedValue(thumb);
+    const service = createService({
+      findById: jest.fn().mockResolvedValue({ id: "story-1", userId, storageKey: "users/a/stories/full.jpg", thumbnailKey: "users/a/stories/thumb.webp", expiresAt: new Date(Date.now() + 60_000), hiddenAt: null, audienceMode: "ALL_CONNECTIONS" }),
+    }, { download });
+    const result = await service.thumbnail("story-1", userId, undefined);
+    expect(result.buffer).toBe(thumb);
+    expect(download).toHaveBeenCalledTimes(1);
+    expect(download).toHaveBeenCalledWith("users/a/stories/thumb.webp");
+  });
+
+  it("backfills lazily: renders once from the original and records the key", async () => {
+    const photo = await sharp({ create: { width: 400, height: 400, channels: 3, background: "#aa3333" } }).jpeg().toBuffer();
+    const setThumbnailKey = jest.fn().mockResolvedValue(undefined);
+    const upload = jest.fn().mockResolvedValue({ provider: "local", key: "users/a/stories/new-thumb.webp", url: "u", sizeBytes: 1, checksumSha256: "t", reused: false });
+    const service = createService({
+      findById: jest.fn().mockResolvedValue({ id: "story-1", userId, storageKey: "users/a/stories/full.jpg", thumbnailKey: null, expiresAt: new Date(Date.now() + 60_000), hiddenAt: null, audienceMode: "ALL_CONNECTIONS" }),
+      setThumbnailKey,
+    }, { download: jest.fn().mockResolvedValue(photo), upload });
+    const result = await service.thumbnail("story-1", userId, undefined);
+    expect(result.buffer).not.toBeNull();
+    expect(setThumbnailKey).toHaveBeenCalledWith("story-1", "users/a/stories/new-thumb.webp");
+  });
+});
+
 describe("StoriesService.upload", () => {
   const file = { originalname: "story.jpg", mimetype: "image/jpeg", size: 1024, buffer: Buffer.from("x") };
 
@@ -95,7 +135,7 @@ describe("StoriesService.upload", () => {
 
     const result = await service.upload(userId, "default", file);
 
-    expect(create).toHaveBeenCalledWith(userId, "default", expect.any(Object), "image", "ALL_CONNECTIONS", [], undefined, null);
+    expect(create).toHaveBeenCalledWith(userId, "default", expect.any(Object), "image", "ALL_CONNECTIONS", [], undefined, null, null);
     expect(result.mediaType).toBe("image");
     expect(result.mediaUrl).toContain("/me/stories/story-1/media");
   });
@@ -111,7 +151,7 @@ describe("StoriesService.upload", () => {
       recipientIds: JSON.stringify([matchId]),
     });
     expect(validAudienceRecipients).toHaveBeenCalledWith(userId, [matchId]);
-    expect(create).toHaveBeenCalledWith(userId, "default", expect.any(Object), "image", "SELECTED_CONNECTIONS", [matchId], undefined, null);
+    expect(create).toHaveBeenCalledWith(userId, "default", expect.any(Object), "image", "SELECTED_CONNECTIONS", [matchId], undefined, null, null);
   });
 
   it("stores a trimmed caption and returns it", async () => {
@@ -120,7 +160,7 @@ describe("StoriesService.upload", () => {
     });
     const service = createService({ create });
     const result = await service.upload(userId, "default", file, { caption: "  Día de pierna\u0007  " });
-    expect(create).toHaveBeenCalledWith(userId, "default", expect.any(Object), "image", "ALL_CONNECTIONS", [], undefined, "Día de pierna");
+    expect(create).toHaveBeenCalledWith(userId, "default", expect.any(Object), "image", "ALL_CONNECTIONS", [], undefined, "Día de pierna", null);
     expect(result.caption).toBe("Día de pierna");
   });
 
@@ -316,8 +356,11 @@ describe("StoriesService.view", () => {
       isSelectedRecipient: jest.fn().mockResolvedValue(true),
       isBlockedEitherWay: jest.fn().mockResolvedValue(false),
     }, { download });
-    await expect(service.downloadMedia("story-1", userId)).resolves.toEqual({ buffer: bytes, mimeType: "image/jpeg", etag: storyMediaEtag("users/owner/stories/a.jpg") });
-    expect(download).toHaveBeenCalledWith("users/owner/stories/a.jpg");
+    await expect(service.downloadMedia("story-1", userId)).resolves.toEqual({
+      key: "users/owner/stories/a.jpg", mimeType: "image/jpeg", etag: storyMediaEtag("users/owner/stories/a.jpg"),
+    });
+    // The bytes are streamed by the controller; the service never loads them.
+    expect(download).not.toHaveBeenCalled();
   });
 
   it("records the view of an own story without asking about connections", async () => {

@@ -1,6 +1,7 @@
 import { Logger } from "@nestjs/common";
 import { createHash } from "crypto";
 import { Client } from "minio";
+import type { Readable } from "stream";
 import {
   isDeletableContentKey,
   MediaStorageProvider,
@@ -167,6 +168,15 @@ export class MinioStorageAdapter implements MediaStorageProvider {
       else throw new Error("MinIO devolvió un fragmento de archivo inválido.");
     }
     return Buffer.concat(chunks);
+  }
+
+  async statSize(key: string): Promise<number> {
+    return (await this.client.statObject(this.bucket, key)).size;
+  }
+
+  async downloadRange(key: string, start: number, end: number): Promise<Readable> {
+    // `getPartialObject` takes (offset, length); our range end is inclusive.
+    return this.client.getPartialObject(this.bucket, key, start, end - start + 1);
   }
 
   private async listVersions(key: string): Promise<ObjectVersion[]> {

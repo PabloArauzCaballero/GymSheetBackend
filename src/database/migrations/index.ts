@@ -162,6 +162,8 @@ import { validateProfileGoalCheckMigration } from "./202611210002-validate-profi
 import { moderationReportsReporterIndexMigration } from "./202611210003-moderation-reports-reporter-index";
 import { relabelFreeExerciseDbLicenseMigration } from "./202612300301-relabel-free-exercise-db-license";
 import { exerciseVideoRefsMigration } from "./202612300401-exercise-video-refs";
+import { storyThumbnailKeyMigration } from "./202612300501-story-thumbnail-key";
+import { chatConversationActivityMigration } from "./202612300502-chat-conversation-activity";
 
 /** Ordered migration registry. IDs must remain immutable after deployment. */
 export const databaseMigrations: DatabaseMigration[] = [
@@ -330,4 +332,6 @@ export const databaseMigrations: DatabaseMigration[] = [
   exerciseTrainingTraitsMigration,
   relabelFreeExerciseDbLicenseMigration,
   exerciseVideoRefsMigration,
+  storyThumbnailKeyMigration,
+  chatConversationActivityMigration,
 ];

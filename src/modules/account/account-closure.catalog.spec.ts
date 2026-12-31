@@ -119,3 +119,10 @@ describe('ACCOUNT_CLOSURE_STEPS', () => {
     expect(ACCOUNT_CLOSURE_STEPS[messages]).toMatchObject({ disposition: 'DELETED', mediaKey: 't.media_key' });
   });
 });
+
+describe('ACCOUNT_CLOSURE_STEPS historias', () => {
+  it('libera tambien la miniatura de la historia al cerrar la cuenta', () => {
+    const step = ACCOUNT_CLOSURE_STEPS.find((s) => s.table === 'profile.stories');
+    expect(step?.mediaKey).toEqual(['t.storage_key', 't.thumbnail_key']);
+  });
+});

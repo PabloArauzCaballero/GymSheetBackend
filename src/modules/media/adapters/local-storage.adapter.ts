@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
-import { existsSync } from "fs";
-import { mkdir, readFile, unlink, writeFile } from "fs/promises";
+import { createReadStream, existsSync } from "fs";
+import { mkdir, readFile, stat, unlink, writeFile } from "fs/promises";
+import type { Readable } from "stream";
 import { dirname, join, resolve, sep } from "path";
 import {
   MediaStorageProvider,
@@ -85,6 +86,16 @@ export class LocalStorageAdapter implements MediaStorageProvider {
 
   async download(key: string): Promise<Buffer> {
     return readFile(this.resolveWithinRoot(key));
+  }
+
+  async statSize(key: string): Promise<number> {
+    return (await stat(this.resolveWithinRoot(key))).size;
+  }
+
+  async downloadRange(key: string, start: number, end: number): Promise<Readable> {
+    const path = this.resolveWithinRoot(key);
+    await stat(path); // fail here (ENOENT) instead of on the first read
+    return createReadStream(path, { start, end });
   }
 
   /**
