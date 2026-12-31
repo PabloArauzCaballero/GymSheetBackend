@@ -40,6 +40,7 @@ export const cardioPlanSchema = cardioPlanFields.transform((v) => ({
 }));
 
 export const cardioPlanPatchSchema = cardioPlanFields
+  .extend({ progresionPctSemana: z.number().int().min(0).max(10) })
   .partial()
   .refine((v) => Object.values(v).some((x) => x !== undefined), { message: 'Envía al menos un campo.' })
   .transform((v) => ({

@@ -62,7 +62,7 @@ export const environmentSchema = z
       .default("development"),
     PORT: z.coerce.number().int().positive().max(65535).default(3000),
     API_PREFIX: z.string().trim().min(1).default("api/v1"),
-    CORS_ORIGINS: commaSeparatedListSchema.default("http://localhost:5173"),
+    CORS_ORIGINS: commaSeparatedListSchema.prefault("http://localhost:5173"),
     TRUST_PROXY: environmentBooleanSchema.default(false),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
     REQUEST_BODY_LIMIT: z
@@ -325,7 +325,7 @@ export const environmentSchema = z
     RECOMMENDATIONS_URL: optionalUrlSchema,
     RECOMMENDATIONS_SERVICE_TOKEN: optionalSecretSchema,
     NOTIFICATION_GATEWAY_SECRET: optionalSecretSchema,
-    NOTIFICATION_GATEWAY_ALLOWED_HOSTS: commaSeparatedListSchema.default(""),
+    NOTIFICATION_GATEWAY_ALLOWED_HOSTS: commaSeparatedListSchema.prefault(""),
     NOTIFICATION_GATEWAY_TIMEOUT_MS: z.coerce
       .number()
       .int()
@@ -360,7 +360,7 @@ export const environmentSchema = z
      * servicio no esté aquí no puede suscribirse: añadirlo es una decisión de
      * despliegue, no algo que se cuele solo.
      */
-    WEB_PUSH_ALLOWED_HOSTS: commaSeparatedListSchema.default(
+    WEB_PUSH_ALLOWED_HOSTS: commaSeparatedListSchema.prefault(
       "fcm.googleapis.com,updates.push.services.mozilla.com,web.push.apple.com",
     ),
     WEB_PUSH_TIMEOUT_MS: z.coerce
@@ -431,7 +431,7 @@ export const environmentSchema = z
       .default(
         "https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/data/exercises.json",
       ),
-    EXERCISES_DATASET_ALLOWED_HOSTS: commaSeparatedListSchema.default(
+    EXERCISES_DATASET_ALLOWED_HOSTS: commaSeparatedListSchema.prefault(
       "raw.githubusercontent.com",
     ),
     EXERCISES_DATASET_TIMEOUT_MS: z.coerce
@@ -577,7 +577,7 @@ export const environmentSchema = z
       .min(1024)
       .max(52428800)
       .default(5242880),
-    MEDIA_ALLOWED_MIME: commaSeparatedListSchema.default(
+    MEDIA_ALLOWED_MIME: commaSeparatedListSchema.prefault(
       "image/jpeg,image/png,image/webp,image/gif",
     ),
     /**
@@ -601,7 +601,7 @@ export const environmentSchema = z
      * Sin ella el buscador responde vacío (los comentarios siguen funcionando).
      */
     GIPHY_API_KEY: z.string().trim().optional(),
-    CHAT_MEDIA_ALLOWED_MIME: commaSeparatedListSchema.default(
+    CHAT_MEDIA_ALLOWED_MIME: commaSeparatedListSchema.prefault(
       "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,audio/mp4",
     ),
     /**
@@ -618,11 +618,11 @@ export const environmentSchema = z
       .min(1024)
       .max(209715200)
       .default(52428800),
-    EXERCISE_MEDIA_ALLOWED_MIME: commaSeparatedListSchema.default(
+    EXERCISE_MEDIA_ALLOWED_MIME: commaSeparatedListSchema.prefault(
       "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm",
     ),
     /** Allowlist SSRF de orígenes desde los que `db:media:mirror` puede descargar. */
-    MEDIA_MIRROR_ALLOWED_HOSTS: commaSeparatedListSchema.default(
+    MEDIA_MIRROR_ALLOWED_HOSTS: commaSeparatedListSchema.prefault(
       "images.unsplash.com,raw.githubusercontent.com",
     ),
     MEDIA_MIRROR_TIMEOUT_MS: z.coerce

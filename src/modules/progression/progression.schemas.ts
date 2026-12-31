@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { withoutDefaults } from "../../common/zod/without-defaults";
 
 /**
  * Contratos de la API de administración del catálogo.
@@ -56,8 +57,8 @@ export const createLevelSchema = z.object({
  * gimnasios, que es precisamente el movimiento que el alcance existe para
  * impedir.
  */
-export const updateLevelSchema = createLevelSchema
-  .omit({ alcance: true })
+export const updateLevelSchema = z
+  .object(withoutDefaults(createLevelSchema.omit({ alcance: true }).shape))
   .partial()
   .refine((input) => Object.values(input).some((value) => value !== undefined), {
     message: "Debe enviar al menos un campo para actualizar.",
@@ -152,8 +153,8 @@ export const createBadgeSchema = z.object({
  * gimnasios, que es precisamente el movimiento que el alcance existe para
  * impedir.
  */
-export const updateBadgeSchema = createBadgeSchema
-  .omit({ alcance: true })
+export const updateBadgeSchema = z
+  .object(withoutDefaults(createBadgeSchema.omit({ alcance: true }).shape))
   .partial()
   .refine((input) => Object.values(input).some((value) => value !== undefined), {
     message: "Debe enviar al menos un campo para actualizar.",

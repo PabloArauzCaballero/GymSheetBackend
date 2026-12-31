@@ -3,7 +3,7 @@
 ##
 ## Build stage — needs dev dependencies to compile TypeScript.
 ##
-FROM node:22-alpine AS builder
+FROM node:22.24-alpine AS builder
 
 WORKDIR /app
 
@@ -31,7 +31,7 @@ RUN yarn build \
 ##
 ## Dependency stage — production modules only, resolved from the same lockfile.
 ##
-FROM node:22-alpine AS dependencies
+FROM node:22.24-alpine AS dependencies
 
 WORKDIR /app
 
@@ -49,7 +49,7 @@ RUN yarn install --frozen-lockfile --production \
 ## and ts-node recompile on change. node_modules stays inside the image to avoid
 ## a host/container platform mismatch on the native bindings.
 ##
-FROM node:22-alpine AS development
+FROM node:22.24-alpine AS development
 
 RUN apk add --no-cache tini curl
 
@@ -74,7 +74,7 @@ CMD ["yarn", "start:dev"]
 ##
 ## Runtime stage — no compiler, no dev dependencies, no source.
 ##
-FROM node:22-alpine AS runtime
+FROM node:22.24-alpine AS runtime
 
 # tini reaps zombies and forwards signals. The application registers SIGTERM
 # handlers for graceful shutdown; as PID 1 those would not fire reliably.

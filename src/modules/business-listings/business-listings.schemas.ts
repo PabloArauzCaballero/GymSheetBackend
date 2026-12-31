@@ -105,7 +105,7 @@ const locationFields = {
   city: text(100).pipe(z.string().min(2)),
   latitude: z.number().min(-90).max(90).nullable(),
   longitude: z.number().min(-180).max(180).nullable(),
-  businessHours: z.record(weekday, z.object({ open: hhmm, close: hhmm })),
+  businessHours: z.partialRecord(weekday, z.object({ open: hhmm, close: hhmm })),
   displayOrder: z.number().int().min(0).max(10_000),
 };
 

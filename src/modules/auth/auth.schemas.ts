@@ -37,7 +37,7 @@ const signupProfileShape = {
     .optional(),
   /** Sex at signup is mandatory (product decision): only MALE or FEMALE. */
   genero: z.enum([UserGender.MALE, UserGender.FEMALE], {
-    errorMap: () => ({ message: 'Elige tu sexo.' }),
+    error: 'Elige tu sexo.',
   }),
   /** The app is 18+: same 18–100 rule as the profile, stored on the account. */
   fechaNacimiento: adultBirthDateSchema,
@@ -45,14 +45,14 @@ const signupProfileShape = {
    * Version of the terms the client showed. The server compares it with the
    * current one (409 TERMS_VERSION_OUTDATED if it differs) instead of trusting it.
    */
-  termsVersion: z.string({ required_error: 'Falta la versión de los términos.' }).trim().min(1).max(20),
+  termsVersion: z.string({ error: (issue) => (issue.input === undefined ? 'Falta la versión de los términos.' : undefined) }).trim().min(1).max(20),
   /**
    * Checkbox obligatorio del registro. No se guarda tal cual: su única función
    * es dejar pasar el alta; lo que persiste es la marca de tiempo y la versión
    * vigente, calculadas en el servidor y no en el cliente.
    */
   acceptedTerms: z.literal(true, {
-    errorMap: () => ({ message: 'Debes aceptar los términos y la política de privacidad.' }),
+    error: 'Debes aceptar los términos y la política de privacidad.',
   }),
 };
 
