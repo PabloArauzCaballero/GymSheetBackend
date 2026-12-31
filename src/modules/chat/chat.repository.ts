@@ -579,9 +579,8 @@ export class ChatRepository {
    * Revocation guarantees are unchanged: the lock taken first is held until
    * commit, so a revocation, a global delete or a local hide cannot commit
    * between the checks and `publish`; `publish` runs synchronously under it.
-   * The event leaves just before the commit instead of just after; it carries
-   * the full message, and a commit failing after a successful insert is the
-   * only case where it would be a ghost.
+   * The event is published in `afterCommit`, so it never precedes visibility
+   * and never leaves on rollback.
    */
   sendMessage(
     conversationId: string,
@@ -595,7 +594,9 @@ export class ChatRepository {
         ? await this.createMessageIdempotent(conversationId, senderId, clientRequestId, fields, transaction)
         : { message: await this.createMessage(conversationId, senderId, fields, transaction), created: true };
       const extras = (await this.messageExtras([message], senderId, transaction)).get(message.id);
-      if (created) publish(message, extras);
+      // Tras el commit: un destinatario que reciba el evento ya ve el mensaje y,
+      // si la transaccion hace rollback, no sale ningun evento fantasma.
+      if (created) transaction.afterCommit(() => publish(message, extras));
       return { message, created, extras };
     });
   }

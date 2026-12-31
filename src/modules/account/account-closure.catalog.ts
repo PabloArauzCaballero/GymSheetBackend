@@ -143,7 +143,7 @@ export const ACCOUNT_CLOSURE_STEPS: readonly ClosureStep[] = [
     "Evidencia de una denuncia en revisión de moderación."),
   del("profile.story_views", "Historias que viste", "t.viewer_id = :userId"),
   del("profile.story_audiences", "Audiencias de historias", OWN),
-  del("profile.stories", "Historias", `${OWN} AND NOT ${reported("STORY")}`, "t.storage_key"),
+  del("profile.stories", "Historias", `${OWN} AND NOT ${reported("STORY")}`, ["t.storage_key", "t.thumbnail_key"]),
   keep("profile.stories", "Historias denunciadas", `${OWN} AND ${reported("STORY")}`,
     "Evidencia de una denuncia en revisión de moderación."),
   del("social.reel_likes", "Me gusta en reels", OWN),

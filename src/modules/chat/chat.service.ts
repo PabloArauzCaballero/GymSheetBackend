@@ -42,7 +42,8 @@ export function decodeConversationCursor(raw: string): ConversationCursor {
   try {
     const [flag, at, id] = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as unknown[];
     if ((flag !== 0 && flag !== 1) || typeof at !== "string" || typeof id !== "string"
-      || !/^[0-9a-f-]{36}$/iu.test(id) || Number.isNaN(Date.parse(at))) throw new Error("bad cursor");
+      || !/^[0-9a-f-]{36}$/iu.test(id)
+      || !/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}(:?\d{2})?)$/u.test(at)) throw new Error("bad cursor");
     return { flag: flag === 1, at, id };
   } catch {
     throw new BadRequestException("Cursor no válido.");
