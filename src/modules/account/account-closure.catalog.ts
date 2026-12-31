@@ -216,6 +216,9 @@ export const ACCOUNT_CLOSURE_STEPS: readonly ClosureStep[] = [
     "La otra persona conserva sus propios mensajes; tu nombre pasa a «Cuenta cerrada»."),
   anonymize("chat.conversation_timer_events", "Cambios de mensajes temporales", "t.changed_by_user_id = :userId",
     "changed_by_user_id = NULL", "El cambio queda sin autor."),
+  // F5: el vídeo es contenido público del catálogo; solo se corta el vínculo con quien lo propuso.
+  anonymize("training.exercise_video_refs", "Vídeos que propusiste para un ejercicio", "t.proposed_by = :userId",
+    "proposed_by = NULL", "El vídeo, que es público, queda sin proponente."),
   anonymize("chat.conversations", "Chats que cerraste", "t.revoked_by_user_id = :userId",
     "revoked_by_user_id = NULL", "El cierre queda sin autor."),
 

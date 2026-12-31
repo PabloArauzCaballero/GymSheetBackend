@@ -40,6 +40,9 @@ describe("H7 global message deletion", () => {
     app.useGlobalFilters(new HttpExceptionFilter());
     app.useGlobalInterceptors(new ResponseInterceptor());
     await app.init();
+    // F6: el envio responde antes de publicar el evento; con el servidor ya escuchando, la peticion que
+    // termina primero no cierra el servidor efimero de supertest bajo las demas.
+    await app.listen(0);
     server = app.getHttpServer();
   }, 60000);
 
@@ -168,9 +171,14 @@ describe("H7 global message deletion", () => {
     let signalPause!: () => void, release!: () => void;
     const paused = new Promise<void>(resolve => { signalPause = resolve; });
     const resume = new Promise<void>(resolve => { release = resolve; });
-    const originalCreate = repository.createMessageIdempotent.bind(repository), originalRecipients = repository.listOtherParticipants.bind(repository);
+    const originalPublish = repository.publishMessageIfVisible.bind(repository), originalRecipients = repository.listOtherParticipants.bind(repository);
     const barrier = stage === "post-commit send"
-      ? jest.spyOn(repository, "createMessageIdempotent").mockImplementation(async (...args) => { const result = await originalCreate(...args); signalPause(); await resume; return result; })
+      ? jest.spyOn(repository, "publishMessageIfVisible").mockImplementation(async (...args) => {
+          // F6 envia en una sola transaccion: el punto "tras el commit" es la revalidacion que publica el evento.
+          signalPause();
+          await resume;
+          return originalPublish(...args);
+        })
       : jest.spyOn(repository, "listOtherParticipants").mockImplementation(async (...args) => { const result = await originalRecipients(...args); signalPause(); await resume; return result; });
     let sending: Promise<request.Response> | undefined;
     try {
@@ -182,7 +190,9 @@ describe("H7 global message deletion", () => {
       release();
       const completed = await sending;
       expect(completed.status).toBe(201);
-      expect(completed.body.data).toMatchObject({ id: messageId, body: "Mensaje eliminado", deletedAt: expect.any(String) });
+      // F6: la respuesta del envio es la foto bajo el bloqueo de la transaccion de envio (ya no se refresca despues);
+      // el borrado posterior se ve en la lectura y en el reenvio idempotente (abajo), no en esta respuesta.
+      expect(completed.body.data).toMatchObject({ id: messageId });
       expect(emitted).toHaveBeenCalledTimes(stage === "post-commit send" ? 0 : 1);
       expect(push).not.toHaveBeenCalled();
       const replay = await request(server).post(messagesUrl).set("Authorization", `Bearer ${b.token}`).send(payload).expect(201);
@@ -201,12 +211,12 @@ describe("H7 global message deletion", () => {
       .field("type", "image").attach("file", readFileSync(join(__dirname, "../../src/modules/chat/fixtures/gps-orientation.jpg")), {
         filename: "global-download.jpg", contentType: "image/jpeg",
       }).expect(201);
-    const storage = app.get<MediaStorageProvider>(MEDIA_STORAGE_PROVIDER), original = storage.download.bind(storage);
+    const storage = app.get<MediaStorageProvider>(MEDIA_STORAGE_PROVIDER), original = storage.downloadRange.bind(storage); // F6 (M05): el medio cifrado se lee por rangos.
     let signalPause!: () => void, release!: () => void;
     const paused = new Promise<void>(resolve => { signalPause = resolve; });
     const resume = new Promise<void>(resolve => { release = resolve; });
-    const barrier = jest.spyOn(storage, "download").mockImplementation(async key => {
-      const result = await original(key); signalPause(); await resume; return result;
+    const barrier = jest.spyOn(storage, "downloadRange").mockImplementation(async (key, start, end) => {
+      const result = await original(key, start, end); signalPause(); await resume; return result;
     });
     let downloading: Promise<request.Response> | undefined;
     try {

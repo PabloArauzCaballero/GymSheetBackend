@@ -37,6 +37,9 @@ describe("H7 initial message publication visibility", () => {
     app.useGlobalFilters(new HttpExceptionFilter());
     app.useGlobalInterceptors(new ResponseInterceptor());
     await app.init();
+    // F6: el envio responde antes de publicar el evento; con el servidor ya escuchando, la peticion que
+    // termina primero no cierra el servidor efimero de supertest bajo las demas.
+    await app.listen(0);
     server = app.getHttpServer();
   }, 60000);
 
@@ -91,14 +94,14 @@ describe("H7 initial message publication visibility", () => {
       let release!: () => void;
       const paused = new Promise<void>(resolve => { signalPause = resolve; });
       const resume = new Promise<void>(resolve => { release = resolve; });
-      const originalCreate = repository.createMessageIdempotent.bind(repository);
+      const originalPublish = repository.publishMessageIfVisible.bind(repository);
       const originalRecipients = repository.listOtherParticipants.bind(repository);
       const barrier = stage === "post-commit send"
-        ? jest.spyOn(repository, "createMessageIdempotent").mockImplementation(async (...args) => {
-          const result = await originalCreate(...args);
+        ? jest.spyOn(repository, "publishMessageIfVisible").mockImplementation(async (...args) => {
+          // F6 envia en una sola transaccion: el punto "tras el commit" es la revalidacion que publica el evento.
           signalPause();
           await resume;
-          return result;
+          return originalPublish(...args);
         })
         : jest.spyOn(repository, "listOtherParticipants").mockImplementation(async (...args) => {
           const result = await originalRecipients(...args);

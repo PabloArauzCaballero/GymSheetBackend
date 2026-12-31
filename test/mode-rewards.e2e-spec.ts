@@ -106,10 +106,10 @@ describe('Mode rewards and cardio (e2e)', () => {
       expect(closed.map((c) => c.weekNumber)).toEqual([...closed.map((c) => c.weekNumber)].sort((a, b) => a - b));
       const progress = (await e2e.as(ana.token).get(`/programs/${programId}/progress`).expect(200)).body.data;
       expect(progress.semanas.length).toBeGreaterThanOrEqual(5);
-      // Toda semana con sesiones planeadas queda cumplida o no; las de plan 0 se cierran sin pagar ni penalizar.
-      expect(
-        progress.semanas.every((w: { cumplida: boolean | null; sesionesPlan: number }) => w.cumplida !== null || w.sesionesPlan === 0),
-      ).toBe(true);
+      // F2: con el trabajo caído más de PROGRAM_WEEK_CLOSE_RECOVERY_DAYS la recuperación es silenciosa: una semana
+      // floja queda sin contar (null, el atraso fue nuestro) y nunca paga ni baja el multiplicador.
+      expect(closed.some((c) => c.silent === true)).toBe(true);
+      expect(closed.filter((c) => c.silent === true).every((c) => c.bonus === 0 && c.shieldUsed === false)).toBe(true);
       expect(progress.semanas.filter((w: { cumplida: boolean }) => w.cumplida)).toHaveLength(1);
       expect(progress.programa.estado).toBe('FINISHED');
       expect(progress.programa.motivoCierre).toBe('COMPLETED');
