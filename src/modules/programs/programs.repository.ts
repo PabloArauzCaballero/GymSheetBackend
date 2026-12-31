@@ -24,8 +24,10 @@ export class ProgramsRepository {
    * Programa de pesas que terminó solo (cierre automático) y espera la decisión del
    * usuario: el más reciente del carril, `FINISHED/COMPLETED` y cerrado hace poco.
    * Si el usuario ya empezó otro después, ese manda y esto devuelve `null`.
+   * Ventana de 14 días: el código previo al worker grababa FINISHED/COMPLETED también al
+   * elegir otra rutina; sin forma fiable de distinguirlos, la ventana corta limita el riesgo.
    */
-  async findAwaitingDecision(userId: string, now: Date = new Date(), withinDays = 30) {
+  async findAwaitingDecision(userId: string, now: Date = new Date(), withinDays = 14) {
     const latest = await this.programs.findOne({ where: { userId, lane: 'STRENGTH' }, order: [['createdAt', 'DESC']] });
     if (!latest || latest.status !== 'FINISHED' || latest.closeReason !== 'COMPLETED' || !latest.closedAt) return null;
     const ageMs = now.getTime() - latest.closedAt.getTime();
