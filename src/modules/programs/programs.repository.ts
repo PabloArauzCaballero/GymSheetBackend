@@ -32,6 +32,27 @@ export class ProgramsRepository {
     return ageMs <= withinDays * 86_400_000 ? latest : null;
   }
 
+  /**
+   * Toma la decisión de «¿Qué sigue?» de forma atómica: solo una petición pasa de
+   * `FINISHED/COMPLETED` a su estado final; la otra recibe `false`.
+   */
+  async claimAwaitingDecision(
+    id: string,
+    status: 'FINISHED' | 'STOPPED',
+    reason: NonNullable<TrainingProgramModel['closeReason']>,
+  ): Promise<boolean> {
+    const [count] = await this.programs.update(
+      { status, closeReason: reason, closedAt: new Date() },
+      { where: { id, status: 'FINISHED', closeReason: 'COMPLETED' } },
+    );
+    return count === 1;
+  }
+
+  /** Deshace `claimAwaitingDecision` si la acción elegida falló (p. ej. repetir sin rutina). */
+  async releaseAwaitingDecision(id: string, closedAt: Date | null): Promise<void> {
+    await this.programs.update({ status: 'FINISHED', closeReason: 'COMPLETED', closedAt }, { where: { id } });
+  }
+
   findById(id: string, transaction?: Transaction) {
     return this.programs.findByPk(id, { transaction });
   }

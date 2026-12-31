@@ -7,7 +7,12 @@ const actor = { id: 'u1', role: UserRole.CLIENT, tenantId: 't1' };
 function build(program: Record<string, unknown>) {
   const view = { id: 'p1' };
   const query = { owned: jest.fn().mockResolvedValue(program), viewById: jest.fn().mockResolvedValue(view) };
-  const programs = { closeProgram: jest.fn(), listLifts: jest.fn().mockResolvedValue([]) };
+  const programs = {
+    closeProgram: jest.fn(),
+    claimAwaitingDecision: jest.fn().mockResolvedValue(true),
+    releaseAwaitingDecision: jest.fn(),
+    listLifts: jest.fn().mockResolvedValue([]),
+  };
   const routines = { setAssignmentStatus: jest.fn() };
   const activation = { activateStrength: jest.fn().mockResolvedValue({ id: 'p2' }) };
   const dates = { today: () => '2026-12-30', addDays: (d: string) => d };
@@ -30,7 +35,7 @@ describe('ProgramsLifecycleService.close', () => {
     });
     const out = await service.close(actor, 'p1', { action: 'REPEAT' });
     expect(activation.activateStrength).toHaveBeenCalled();
-    expect(programs.closeProgram).toHaveBeenCalledWith(expect.anything(), 'FINISHED', 'REPEATED', expect.anything());
+    expect(programs.claimAwaitingDecision).toHaveBeenCalledWith('p1', 'FINISHED', 'REPEATED');
     expect(out.siguiente).toEqual({ id: 'p2' });
   });
 
@@ -39,8 +44,27 @@ describe('ProgramsLifecycleService.close', () => {
     const out = await service.close(actor, 'p1', { action: 'CHOOSE_OTHER' });
     expect(out.siguiente).toBeNull();
     // Solo cambia el motivo para que «¿Qué sigue?» deje de ofrecerse.
-    expect(programs.closeProgram).toHaveBeenCalledWith(expect.anything(), 'FINISHED', 'REPLACED', expect.anything());
+    expect(programs.claimAwaitingDecision).toHaveBeenCalledWith('p1', 'FINISHED', 'REPLACED');
     expect(activation.activateStrength).not.toHaveBeenCalled();
+  });
+
+  it('terminar desde un programa ya terminado lo deja STOPPED/USER_STOPPED como el flujo normal', async () => {
+    const { service, programs } = build({ id: 'p1', status: 'FINISHED', closeReason: 'COMPLETED' });
+    await service.close(actor, 'p1', { action: 'STOP' });
+    expect(programs.claimAwaitingDecision).toHaveBeenCalledWith('p1', 'STOPPED', 'USER_STOPPED');
+  });
+
+  it('dos repeticiones simultáneas: la que pierde la decisión no crea otro programa', async () => {
+    const { service, programs, activation } = build({ id: 'p1', status: 'FINISHED', closeReason: 'COMPLETED', routineId: 'r1', mode: 'NONE', config: {} });
+    programs.claimAwaitingDecision.mockResolvedValue(false);
+    await expect(service.close(actor, 'p1', { action: 'REPEAT' })).rejects.toBeInstanceOf(BadRequestException);
+    expect(activation.activateStrength).not.toHaveBeenCalled();
+  });
+
+  it('si repetir falla se devuelve la decisión pendiente', async () => {
+    const { service, programs } = build({ id: 'p1', status: 'FINISHED', closeReason: 'COMPLETED', routineId: null, config: {}, closedAt: new Date(0) });
+    await expect(service.close(actor, 'p1', { action: 'REPEAT' })).rejects.toBeInstanceOf(BadRequestException);
+    expect(programs.releaseAwaitingDecision).toHaveBeenCalledWith('p1', new Date(0));
   });
 
   it('elegir otra con el programa activo ya vencido no deja el programa esperando decisión', async () => {

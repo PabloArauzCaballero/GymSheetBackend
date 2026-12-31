@@ -9,6 +9,7 @@ import { ProgramsQueryService } from './programs-query.service';
 import { ProgramsRepository } from './programs.repository';
 import { CloseProgramInput, ActivateStrengthInput } from './programs.schemas';
 
+type ProgramRow = NonNullable<Awaited<ReturnType<ProgramsRepository['findById']>>>;
 type Actor = { id: string; role: UserRole; tenantId: string };
 
 /** Detener y cerrar un programa (RF-19). El cierre pregunta; nada se repite solo (D6). */
@@ -35,12 +36,7 @@ export class ProgramsLifecycleService {
     // decidido: «¿Qué sigue?» sigue disponible hasta que repita o lo cierre él mismo.
     const awaitingDecision = program.status === 'FINISHED' && program.closeReason === 'COMPLETED';
     if (program.status !== 'ACTIVE' && !awaitingDecision) throw new BadRequestException('Este programa ya está cerrado.');
-    if (awaitingDecision && input.action !== 'REPEAT') {
-      // Decidido: deja de ofrecerse «¿Qué sigue?» (sin migración: cambia el motivo de cierre).
-      const reason = input.action === 'STOP' ? 'USER_STOPPED' : 'REPLACED';
-      await this.sequelize.transaction((t) => this.programs.closeProgram(program, 'FINISHED', reason, t));
-      return { cerrado: await this.query.viewById(program.id), siguiente: null };
-    }
+    if (awaitingDecision) return this.decideAwaiting(actor, program, input);
     const ended = this.dates.today() > program.plannedEndDate;
 
     if (input.action === 'REPEAT') {
@@ -54,6 +50,28 @@ export class ProgramsLifecycleService {
       await this.finish(program, 'FINISHED', 'REPLACED');
     }
     return { cerrado: await this.query.viewById(program.id), siguiente: null };
+  }
+
+  /**
+   * El cierre automático ya terminó el programa: la decisión se toma con un UPDATE
+   * condicional para que dos peticiones simultáneas no creen dos programas. Sin
+   * migración: decidir cambia el motivo de cierre y «¿Qué sigue?» deja de ofrecerse.
+   */
+  private async decideAwaiting(actor: Actor, program: ProgramRow, input: CloseProgramInput) {
+    const stopped = input.action === 'STOP';
+    const status = stopped ? 'STOPPED' : 'FINISHED';
+    const reason = input.action === 'REPEAT' ? 'REPEATED' : stopped ? 'USER_STOPPED' : 'REPLACED';
+    if (!(await this.programs.claimAwaitingDecision(program.id, status, reason))) {
+      throw new BadRequestException('Este programa ya está cerrado.');
+    }
+    if (input.action !== 'REPEAT') return { cerrado: await this.query.viewById(program.id), siguiente: null };
+    try {
+      const next = await this.repeat(actor, program);
+      return { cerrado: await this.query.viewById(program.id), siguiente: next };
+    } catch (error) {
+      await this.programs.releaseAwaitingDecision(program.id, program.closedAt ?? null);
+      throw error;
+    }
   }
 
   /** Repite con el peso sugerido actual como nueva base (D6). */
