@@ -21,6 +21,13 @@ export function resolveEnginePoolFile(
   return candidates.find((c) => exists(c)) ?? null;
 }
 
+/** Por debajo de esta cobertura Repi arma rutinas pobres: se avisa a nivel error. */
+export const MIN_TRAITS_COVERAGE = 0.9;
+
+export function traitsCoverage(result: Pick<TraitsSeedResult, "total" | "matched">): number {
+  return result.total === 0 ? 0 : result.matched / result.total;
+}
+
 export type TraitsSeedResult = { total: number; matched: number; unmatched: string[] };
 
 /**
@@ -93,5 +100,14 @@ export async function seedExerciseTrainingTraits(
   if (unmatched.length > 0) {
     logger.warn({ event: "exercise_traits.unmatched", count: unmatched.length, sample: unmatched.slice(0, 5) });
   }
-  return { total: pool.exercises.length, matched, unmatched };
+  const result = { total: pool.exercises.length, matched, unmatched };
+  if (traitsCoverage(result) < MIN_TRAITS_COVERAGE) {
+    logger.error({
+      event: "exercise_traits.low_coverage",
+      matched,
+      total: result.total,
+      hint: "Importa el catalogo y ejecuta `yarn db:traits:relink` para enlazar los rasgos.",
+    });
+  }
+  return result;
 }

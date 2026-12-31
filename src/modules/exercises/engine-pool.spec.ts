@@ -1,6 +1,7 @@
+import { createHash } from "node:crypto";
 import { gunzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { enginePoolEtag, matchesIfNoneMatch, poolFileSchema } from './engine-pool';
 
 const root = resolve(__dirname, '../../database/seeders/boot');
@@ -49,5 +50,16 @@ describe('ETag del pool', () => {
     expect(matchesIfNoneMatch('*', tag)).toBe(true);
     expect(matchesIfNoneMatch('"otro"', tag)).toBe(false);
     expect(matchesIfNoneMatch(undefined, tag)).toBe(false);
+  });
+});
+
+describe("paridad del pool con el motor del frontend", () => {
+  it("el pool sembrado es byte a byte (sin CR) el del paquete routine-engine", () => {
+    // Si cambias el pool aqui, cambia el mismo archivo y esta constante en
+    // GymSheetFrontend/packages/routine-engine (pool-parity.test.ts).
+    const raw = readFileSync(join(__dirname, "../../database/seeders/boot/engine-pool.json"), "utf8").replace(/\r/g, "");
+    expect(createHash("sha256").update(raw).digest("hex")).toBe(
+      "9a3acab8f649fa3029f458b1dda8cbe5d218ad2d80b2c1d7c24a751530cb4818",
+    );
   });
 });

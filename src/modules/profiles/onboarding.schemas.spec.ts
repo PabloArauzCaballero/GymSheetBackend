@@ -27,7 +27,7 @@ describe('onboarding schemas', () => {
     });
 
     it('acepta códigos cerrados y rechaza texto libre o fuera de rango', () => {
-      expect(onboardingPreferencesSchema.parse({ ...base, sessionMinutes: 45, limitations: ['RODILLA'], focusMuscles: ['GLUTES'], daysAvailable: [0, 2, 4] })).toMatchObject({ sessionMinutes: 45 });
+      expect(onboardingPreferencesSchema.parse({ ...base, sessionMinutes: 45, limitations: ['RODILLA'], focusMuscles: ['GLUTES'], daysAvailable: [1, 3, 5] })).toMatchObject({ sessionMinutes: 45 });
       expect(() => onboardingPreferencesSchema.parse({ ...base, limitations: ['me duele todo'] })).toThrow();
       expect(() => onboardingPreferencesSchema.parse({ ...base, sessionMinutes: 5 })).toThrow();
       expect(() => onboardingPreferencesSchema.parse({ ...base, focusMuscles: ['CHEST', 'BACK', 'CORE', 'QUADS'] })).toThrow();

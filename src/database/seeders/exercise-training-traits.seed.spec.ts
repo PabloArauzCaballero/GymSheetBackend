@@ -1,4 +1,4 @@
-import { resolveEnginePoolFile, seedExerciseTrainingTraits } from "./exercise-training-traits.seed";
+import { resolveEnginePoolFile, seedExerciseTrainingTraits, traitsCoverage } from "./exercise-training-traits.seed";
 
 describe("seedExerciseTrainingTraits", () => {
   it("no lanza si el pool no existe: informa cero y deja arrancar el API", async () => {
@@ -15,5 +15,10 @@ describe("seedExerciseTrainingTraits", () => {
 
   it("encuentra el pool real del repositorio", () => {
     expect(resolveEnginePoolFile()).not.toBeNull();
+  });
+
+  it("traitsCoverage mide la fraccion enlazada y trata el pool vacio como 0", () => {
+    expect(traitsCoverage({ total: 10, matched: 9 })).toBe(0.9);
+    expect(traitsCoverage({ total: 0, matched: 0 })).toBe(0);
   });
 });
