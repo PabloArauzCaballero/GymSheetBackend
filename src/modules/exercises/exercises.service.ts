@@ -32,6 +32,7 @@ import {
   Vocabulary,
 } from './exercise-search';
 import { ExercisePageResult, ExercisesRepository } from './exercises.repository';
+import { ExerciseVideosService } from './videos/exercise-videos.service';
 import { PersonalExerciseMediaRelease } from './personal-exercise-media-release';
 import {
   CreateGlobalExerciseInput,
@@ -69,6 +70,7 @@ export class ExercisesService {
     private readonly sequelize: Sequelize,
     private readonly community: ExerciseCommunityService,
     private readonly personalMedia: PersonalExerciseMediaRelease,
+    private readonly videos: ExerciseVideosService,
   ) {}
 
   /** Qué máquina corresponde a un músculo, según el catálogo. */
@@ -228,7 +230,9 @@ export class ExercisesService {
       (await this.exercisesRepository.findByIdAnyOwner(exerciseId));
     if (!model) throw new NotFoundException('Ejercicio no encontrado.');
     const [decorated] = await this.community.decorate([mapExerciseToResponse(model)], userId);
-    return decorated;
+    const videos = (await this.videos.listApprovedFor([model.id])).get(model.id);
+    // Solo los ejercicios con vídeo aprobado traen el campo: el contrato no cambia para el resto.
+    return videos?.length ? { ...decorated, videos } : decorated;
   }
 
   async getVisibleExerciseOrFail(

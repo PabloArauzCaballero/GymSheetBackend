@@ -12,6 +12,13 @@ import { ExerciseMediaService } from './exercise-media.service';
 import { EquipmentInferenceService } from './equipment-inference.service';
 import { ExerciseEquipmentModel } from './exercise-equipment.model';
 import { ExerciseModel } from './exercise.model';
+import { ExerciseVideoRefModel } from './videos/exercise-video-ref.model';
+import {
+  AdminExerciseVideosController,
+  ExerciseVideoProposalsController,
+} from './videos/exercise-videos.controller';
+import { ExerciseVideosService } from './videos/exercise-videos.service';
+import { YoutubeOembedClient } from './videos/youtube-oembed.client';
 import {
   AdminExercisesController,
   ExercisesController,
@@ -54,6 +61,7 @@ import { ExerciseCommunityService } from './exercise-community.service';
       ExerciseEquipmentModel,
       UserExerciseModel,
       ExerciseMediaModel,
+      ExerciseVideoRefModel,
       MuscleGroupModel,
       MuscleModel,
       ExerciseMuscleModel,
@@ -68,6 +76,8 @@ import { ExerciseCommunityService } from './exercise-community.service';
     UserExercisesController,
     ExerciseMediaController,
     ExerciseMediaManagementController,
+    ExerciseVideoProposalsController,
+    AdminExerciseVideosController,
     ExercisesDatasetController,
     MuscleGroupsController,
     MusclesCatalogController,
@@ -82,6 +92,8 @@ import { ExerciseCommunityService } from './exercise-community.service';
     EquipmentInferenceService,
     ExerciseMediaRepository,
     ExerciseMediaService,
+    ExerciseVideosService,
+    YoutubeOembedClient,
     PersonalExerciseMediaRelease,
     ExercisesDatasetClient,
     ExercisesDatasetRepository,
@@ -94,6 +106,7 @@ import { ExerciseCommunityService } from './exercise-community.service';
     ExercisesRepository,
     ExerciseMediaRepository,
     ExercisesDatasetService,
+    ExerciseVideosService,
   ],
 })
 export class ExercisesModule {}

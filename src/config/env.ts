@@ -286,6 +286,20 @@ export const environmentSchema = z
       .min(60000)
       .max(86400000)
       .default(3600000),
+    /**
+     * Verificación de vídeos de YouTube aprobados (`worker:exercise-videos-verify`):
+     * cada pasada revisa con oEmbed hasta `..._BATCH_SIZE` vídeos cuya última
+     * verificación tiene más de `..._RECHECK_AFTER_HOURS` y marca BROKEN los
+     * que YouTube ya no sirve.
+     */
+    EXERCISE_VIDEOS_VERIFY_INTERVAL_MS: z.coerce
+      .number()
+      .int()
+      .min(60000)
+      .max(86400000)
+      .default(21600000),
+    EXERCISE_VIDEOS_VERIFY_BATCH_SIZE: z.coerce.number().int().min(1).max(200).default(50),
+    EXERCISE_VIDEOS_RECHECK_AFTER_HOURS: z.coerce.number().int().min(1).max(720).default(168),
     STORIES_PURGE_BATCH_SIZE: z.coerce
       .number()
       .int()

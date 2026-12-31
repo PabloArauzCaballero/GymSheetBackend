@@ -7,6 +7,7 @@ import { RefreshTokenModel } from "../../modules/auth/refresh-token.model";
 import { EquipmentModel } from "../../modules/equipment/equipment.model";
 import { ExerciseEquipmentModel } from "../../modules/exercises/exercise-equipment.model";
 import { ExerciseMediaModel } from "../../modules/exercises/exercise-media.model";
+import { ExerciseVideoRefModel } from "../../modules/exercises/videos/exercise-video-ref.model";
 import { ExerciseModel } from "../../modules/exercises/exercise.model";
 import { UserExerciseModel } from "../../modules/exercises/user-exercise.model";
 import { MuscleGroupModel } from "../../modules/exercises/muscles/muscle-group.model";
@@ -128,6 +129,7 @@ export const databaseModels = [
   ExerciseModel,
   ExerciseEquipmentModel,
   ExerciseMediaModel,
+  ExerciseVideoRefModel,
   UserExerciseModel,
   MuscleGroupModel,
   MuscleModel,

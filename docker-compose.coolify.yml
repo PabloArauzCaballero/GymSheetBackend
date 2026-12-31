@@ -113,6 +113,9 @@ x-app-environment: &app-environment
   REMINDER_SCAN_INTERVAL_MS: ${REMINDER_SCAN_INTERVAL_MS:-3600000}
   STORIES_PURGE_INTERVAL_MS: ${STORIES_PURGE_INTERVAL_MS:-3600000}
   STORIES_PURGE_BATCH_SIZE: ${STORIES_PURGE_BATCH_SIZE:-200}
+  EXERCISE_VIDEOS_VERIFY_INTERVAL_MS: ${EXERCISE_VIDEOS_VERIFY_INTERVAL_MS:-21600000}
+  EXERCISE_VIDEOS_VERIFY_BATCH_SIZE: ${EXERCISE_VIDEOS_VERIFY_BATCH_SIZE:-50}
+  EXERCISE_VIDEOS_RECHECK_AFTER_HOURS: ${EXERCISE_VIDEOS_RECHECK_AFTER_HOURS:-168}
   # Marketplace orders (ADR-0024): payment deadlines of an unpaid order, in hours.
   ORDER_PAYMENT_TTL_HOURS: ${ORDER_PAYMENT_TTL_HOURS:-24}
   ORDER_CASH_TTL_HOURS: ${ORDER_CASH_TTL_HOURS:-72}
@@ -689,6 +692,14 @@ services:
   #   exercises-dataset-refresh → refresco del dataset externo de ejercicios;
   #     solo hace trabajo real con EXERCISES_DATASET_ENABLED=true.
   # ---------------------------------------------------------------------------
+
+  # F5: reverifica con oEmbed los vídeos de YouTube aprobados y marca BROKEN los caídos.
+  # Opcional (proceso Node extra); sin él, la aprobación igual verifica y las apps saltan al
+  # siguiente vídeo si uno falla.
+  worker-exercise-videos-verify:
+    <<: *worker-service
+    profiles: ['workers']
+    command: ['node', 'dist/workers/exercise-videos-verify.worker.js']
 
   worker-membership-reminder:
     <<: *worker-service
