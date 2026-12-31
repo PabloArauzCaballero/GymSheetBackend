@@ -23,7 +23,8 @@ export const poolExerciseSchema = z.object({
   mechanics: z.enum(["compound", "isolation"]),
   equipment: z.array(z.string().min(1).max(40)).min(1).max(4),
   difficulty: z.number().int().min(1).max(3),
-  stress: z.record(z.enum(JOINTS), z.number().int().min(0).max(2)),
+  // partialRecord: en zod 4 `record` con enum exige TODAS las articulaciones; el pool solo lista las que cargan el ejercicio.
+  stress: z.partialRecord(z.enum(JOINTS), z.number().int().min(0).max(2)),
   unilateral: z.boolean(),
   tier: z.number().int().min(1).max(3),
 });
