@@ -6,7 +6,7 @@
   "license": "UNLICENSED",
   "packageManager": "yarn@1.22.22",
   "engines": {
-    "node": ">=20 <24"
+    "node": ">=22.12 <24"
   },
   "scripts": {
     "start": "nest start",

@@ -45,7 +45,7 @@ const signupProfileShape = {
    * Version of the terms the client showed. The server compares it with the
    * current one (409 TERMS_VERSION_OUTDATED if it differs) instead of trusting it.
    */
-  termsVersion: z.string({ error: 'Falta la versión de los términos.' }).trim().min(1).max(20),
+  termsVersion: z.string({ error: (issue) => (issue.input === undefined ? 'Falta la versión de los términos.' : undefined) }).trim().min(1).max(20),
   /**
    * Checkbox obligatorio del registro. No se guarda tal cual: su única función
    * es dejar pasar el alta; lo que persiste es la marca de tiempo y la versión

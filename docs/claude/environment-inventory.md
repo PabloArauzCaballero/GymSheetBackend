@@ -17,7 +17,7 @@
 | Sistema operativo | Windows 11 | entorno de la sesión |
 | Shell | PowerShell (primario) + Bash | entorno de la sesión |
 | Gestor de paquetes | **yarn** | `yarn.lock` presente |
-| Node requerido | `>=20 <24` | `package.json` engines |
+| Node requerido | `>=22.12 <24` | `package.json` engines |
 | Framework | NestJS 11 | `package.json` |
 | Lenguaje | TypeScript 5.7 (strict) | `tsconfig.json` |
 | ORM | Sequelize 6 + sequelize-typescript | `package.json` |

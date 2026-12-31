@@ -8,7 +8,7 @@ import {
 const exerciseNameSchema = z.string().trim().min(2).max(160);
 const muscleNameSchema = z.string().trim().min(2).max(120);
 const nullableDescriptionSchema = z.string().trim().max(2000).nullable();
-const equipmentIdsSchema = z.array(z.string().uuid()).max(30).default([]);
+const equipmentIdsSchema = z.array(z.string().uuid()).max(30);
 const languageCodeSchema = z.string().regex(/^[a-z]{2}(?:-[A-Z]{2})?$/);
 
 const localizedInstructionsSchema = z
